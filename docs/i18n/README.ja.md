@@ -73,7 +73,6 @@ aetherupload-webman/
 ├── tests/
 │   ├── *.php                     PHPUnit のユニットケース（ホストはスタブ。PHP 8.0–8.4、PHPUnit 9.6 と 10.5 の 2 バージョン）
 │   └── Integration/<fw>/         フレームワークごとの E2E スイート：実際にフレームワークを導入し、アップロード経路を実際に通す（webman は phpunit.xml で実サーバーを起動し、phpunit-s3.xml の S3 モードスイートも別途あり、残り 8 つは各 ci.sh を使う）
-├── uploads/                      レガシーディレクトリ。プラグインの実行時には使用しない
 └── composer.json
 ```
 

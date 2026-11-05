@@ -27,8 +27,4 @@ Route::get(\AetherUpload\ConfigMapper::get('route_display').'/{uri}', [\AetherUp
 
 Route::get(\AetherUpload\ConfigMapper::get('route_download').'/{uri}/{newName}',  [\AetherUpload\ResourceController::class, 'download'])->middleware(\AetherUpload\ConfigMapper::get('middleware_download'));
 
-//Route::add(['OPTIONS'],\AetherUpload\ConfigMapper::get('route_uploading'), [\AetherUpload\UploadController::class, 'options']);
-//Route::options(\AetherUpload\ConfigMapper::get('route_preprocess'),  [\AetherUpload\UploadController::class, 'options']);
-
-
 

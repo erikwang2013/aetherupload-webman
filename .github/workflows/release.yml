@@ -61,7 +61,11 @@ jobs:
         if: steps.version.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
+          # 提交信息会进 changelog：必须走环境变量，不能把 ${{ }} 直接拼进 run 脚本，
+          # 否则提交信息里的 $(...) / 反引号会被 shell 当作命令执行（脚本注入）。
+          TAG: ${{ steps.version.outputs.tag }}
+          CHANGELOG: ${{ steps.version.outputs.changelog }}
         run: |
-          gh release create "${{ steps.version.outputs.tag }}" \
-            --title "${{ steps.version.outputs.tag }}" \
-            --notes "${{ steps.version.outputs.changelog }}"
+          gh release create "$TAG" \
+            --title "$TAG" \
+            --notes "$CHANGELOG"

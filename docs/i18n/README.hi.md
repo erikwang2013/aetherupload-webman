@@ -73,7 +73,6 @@ aetherupload-webman/
 ├── tests/
 │   ├── *.php                     PHPUnit unit test cases (host के stand-in उपयोग होते हैं, PHP 8.0–8.4, PHPUnit 9.6 और 10.5 दोनों versions)
 │   └── Integration/<fw>/         end-to-end suite, हर framework के लिए एक: असली framework install होता है और असली upload pipeline चलती है (webman, phpunit.xml से असली service उठाता है और phpunit-s3.xml का S3-mode suite भी है; बाक़ी आठ अपने-अपने ci.sh से चलते हैं)
-├── uploads/                      पुराना directory, plugin runtime में इसका उपयोग नहीं होता
 └── composer.json
 ```
 

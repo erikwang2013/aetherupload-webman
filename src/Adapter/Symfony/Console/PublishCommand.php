@@ -28,7 +28,6 @@ class PublishCommand extends Command
 # 全部键与默认值见 vendor/erikwang2013/aetherupload-webman/config/aetherupload.php，
 # 以及 AetherUpload\Adapter\Symfony\Configuration（配置树）。写在这里的键会覆盖默认值。
 aetherupload:
-    # enable: true
     # instant_completion: false          # 秒传，需要 redis 客户端
     # resource_redis_expire: 604800
     # root_dir: storage/app/aetherupload

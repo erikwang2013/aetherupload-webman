@@ -20,8 +20,6 @@
 
 return [
 
-    'enable' => true,
-
     // 秒传：需要 Redis 与浏览器支持 FileReader/File.slice()，缺一不可。默认关闭。
     'instant_completion' => false,
 

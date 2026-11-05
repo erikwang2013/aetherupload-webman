@@ -56,7 +56,7 @@ return <<<EOT
             <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
             <meta name="csrf-token" content="">
             <link rel="icon" type="image/svg+xml" href="/vendor/aetherupload/js/aetherupload-pet.svg">
-            <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/3.4.1/css/bootstrap.min.css" rel="stylesheet">
+            <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/3.4.1/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
         </head>
         <body>
 
@@ -115,8 +115,14 @@ return <<<EOT
             // 可使用this对象获得resourceName,resourceSize,resourceTempBaseName,resourceExt,groupSubdir,group,savedPath等属性的值
             someCallback = function () {
         // Example
+        // 文件名也是用户输入，拼进 HTML 前必须转义，否则可注入标签/事件属性
+        var escapeHtml = function (value) {
+            return String(value).replace(/[&<>"']/g, function (c) {
+                return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+            });
+        };
         $('#result').append(
-            '<p>执行回调 - 文件已上传，原名：<span >' + this.resourceName + '</span> | 大小：<span >' + parseFloat(this.resourceSize / (1000 * 1000)).toFixed(2) + 'MB（按1kb=1000b换算得出）' + '</span> | 储存名：<span >' + this.savedPath.substr(this.savedPath.lastIndexOf('_') + 1) + '</span></p>'
+            '<p>执行回调 - 文件已上传，原名：<span >' + escapeHtml(this.resourceName) + '</span> | 大小：<span >' + parseFloat(this.resourceSize / (1000 * 1000)).toFixed(2) + 'MB（按1kb=1000b换算得出）' + '</span> | 储存名：<span >' + escapeHtml(this.savedPath.substr(this.savedPath.lastIndexOf('_') + 1)) + '</span></p>'
         );
         }
 

@@ -73,7 +73,6 @@ aetherupload-webman/
 ├── tests/
 │   ├── *.php                             PHPUnit unit cases (host stubs stand in for the framework; PHP 8.0–8.4, both PHPUnit 9.6 and 10.5)
 │   └── Integration/<fw>/                 end-to-end suites, one per framework: a real framework install and a real upload path (webman starts a real server via phpunit.xml plus an S3-mode suite via phpunit-s3.xml; the other eight run their own ci.sh)
-├── uploads/                              legacy directory, unused at runtime
 └── composer.json
 ```
 

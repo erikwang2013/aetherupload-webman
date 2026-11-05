@@ -35,9 +35,6 @@ class Configuration implements ConfigurationInterface
 
         $rootNode
             ->children()
-                ->booleanNode('enable')
-                    ->defaultTrue()
-                ->end()
                 ->booleanNode('instant_completion')
                     ->info('秒传：需要 Redis 与浏览器支持 FileReader/File.slice()，缺一不可')
                     ->defaultFalse()

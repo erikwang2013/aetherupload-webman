@@ -73,7 +73,6 @@ aetherupload-webman/
 ├── tests/
 │   ├── *.php                     kasus uji unit PHPUnit (host memakai test double, PHP 8.0–8.4, dua versi PHPUnit: 9.6 dan 10.5)
 │   └── Integration/<fw>/         rangkaian end-to-end, satu set per framework: benar-benar memasang framework dan menjalankan jalur unggah sungguhan (webman menjalankan layanan sungguhan lewat phpunit.xml, plus rangkaian mode S3 phpunit-s3.xml; delapan lainnya lewat ci.sh masing-masing)
-├── uploads/                      direktori warisan, tidak dipakai saat plugin berjalan
 └── composer.json
 ```
 

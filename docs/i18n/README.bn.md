@@ -73,7 +73,6 @@ aetherupload-webman/
 ├── tests/
 │   ├── *.php                     PHPUnit unit test (host-এর জন্য stand-in, PHP 8.0–8.4, PHPUnit 9.6 ও 10.5 উভয় সংস্করণ)
 │   └── Integration/<fw>/         end-to-end suite, প্রতিটি framework-এর জন্য আলাদা: সত্যিকারের framework install করে সত্যিকারের upload path চালানো হয় (webman phpunit.xml দিয়ে আসল service তোলে, সঙ্গে phpunit-s3.xml-এর S3 mode suite-ও আছে; বাকি আটটি নিজের ci.sh চালায়)
-├── uploads/                      পুরনো directory, plugin চলার সময় এটি ব্যবহৃত হয় না
 └── composer.json
 ```
 

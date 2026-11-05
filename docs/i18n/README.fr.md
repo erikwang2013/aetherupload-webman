@@ -73,7 +73,6 @@ aetherupload-webman/
 ├── tests/
 │   ├── *.php                     Cas de test unitaires PHPUnit (hôte simulé, PHP 8.0–8.4, PHPUnit 9.6 et 10.5)
 │   └── Integration/<fw>/         Suites de bout en bout, une par framework : vrai framework installé, vrai parcours d'envoi (webman démarre un vrai service via phpunit.xml et dispose en plus d'une suite en mode S3 via phpunit-s3.xml ; les huit autres passent par leur propre ci.sh)
-├── uploads/                      Répertoire hérité, non utilisé à l'exécution du plugin
 └── composer.json
 ```
 

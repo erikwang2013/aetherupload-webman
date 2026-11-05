@@ -73,7 +73,6 @@ aetherupload-webman/
 ├── tests/
 │   ├── *.php                     PHPUnit 단위 케이스(호스트는 대역을 사용, PHP 8.0–8.4, PHPUnit 9.6과 10.5 두 버전)
 │   └── Integration/<fw>/         엔드투엔드 스위트, 프레임워크마다 한 벌: 프레임워크를 실제로 설치하고 업로드 경로를 실제로 실행합니다(webman은 phpunit.xml로 실제 서비스를 띄우고, phpunit-s3.xml의 S3 모드 스위트도 별도로 있으며, 나머지 여덟은 각자의 ci.sh)
-├── uploads/                      레거시 디렉터리, 플러그인 실행 시에는 사용하지 않습니다
 └── composer.json
 ```
 

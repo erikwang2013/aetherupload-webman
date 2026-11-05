@@ -15,7 +15,6 @@ class UploadController
         'write_resource_fail',
         'rename_resource_fail',
         'delete_resource_fail',
-        'create_header_fail',
         'write_header_fail',
         'read_header_fail',
         'delete_header_fail',
