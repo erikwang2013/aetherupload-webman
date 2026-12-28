@@ -44,7 +44,7 @@ HTTP 头名字 / `php webman aetherupload:groups` 这类命令行 / 代码本身
 | `docs/aetherupload-architecture.svg` | `img/aetherupload-architecture.<lang>.svg` |
 | `docs/aetherupload-design.svg` | `img/aetherupload-design.<lang>.svg` |
 | `docs/aetherupload-lifecycle.svg` | `img/aetherupload-lifecycle.<lang>.svg` |
-| `docs/HARNESS.md` / `docs/REPORT.md` | `../HARNESS.md` / `../REPORT.md` |
+| `docs/HARNESS.md` | `../HARNESS.md` |
 
 例外：**项目结构树代码块里的路径保持原样**（那是在描述仓库布局，不是链接）。
 
