@@ -74,7 +74,11 @@ class Util
 
             $resource = new Resource($params->group, ConfigMapper::get('group_dir'), $params->groupSubDir, $params->resourceName);
 
-            $resource->delete();
+            // 文件已不存在时跳过 delete()：deleteResource 是幂等操作，且仍要清理秒传记录，
+            // 否则记录会指向不存在的文件、后续同内容上传被秒传到一个 404 的 savedPath
+            if ( $resource->exists() ) {
+                $resource->delete();
+            }
 
             // 删除文件后联动清理秒传记录，避免返回已删除文件的 savedPath
             self::deleteRedisSavedPath($savedPath);
