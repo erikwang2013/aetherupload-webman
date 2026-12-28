@@ -28,6 +28,12 @@ class BuildRedisHashesRunner
         $write('Start rebuilding the correlations...');
         try {
 
+            $rootDir = Runtime::basePath().DIRECTORY_SEPARATOR.Runtime::config()->get('root_dir');
+
+            if ( ! is_dir($rootDir) ) {
+                throw new \Exception('Root directory "' . $rootDir . '" does not exist.');
+            }
+
             RedisSavedPath::deleteAll();
 
             foreach ( Runtime::config()->get('groups') as $groupName => $group ) {
@@ -39,7 +45,13 @@ class BuildRedisHashesRunner
                     continue;
                 }
 
-                $path = Runtime::basePath().DIRECTORY_SEPARATOR.Runtime::config()->get('root_dir') . DIRECTORY_SEPARATOR . $group['group_dir'];
+                $path = $rootDir . DIRECTORY_SEPARATOR . $group['group_dir'];
+
+                if ( ! is_dir($path) ) {
+                    $write('Directory "' . $path . '" does not exist, skipped.');
+
+                    continue;
+                }
 
                 $subDirNames = $this->getDirsPath($path);
 
@@ -87,7 +99,17 @@ class BuildRedisHashesRunner
     private function getDirsPath($path)
     {
         $arr = array();
-        $data = scandir($path);
+
+        if ( ! is_dir($path) ) {
+            return $arr;
+        }
+
+        $data = @scandir($path);
+
+        if ( $data === false ) {
+            return $arr;
+        }
+
         foreach ($data as $value){
             if($value != '.' && $value != '..'){
                 if(is_dir($path.DIRECTORY_SEPARATOR.$value)){
@@ -101,7 +123,17 @@ class BuildRedisHashesRunner
     private function getFilesPath($path)
     {
         $arr = array();
-        $data = scandir($path);
+
+        if ( ! is_dir($path) ) {
+            return $arr;
+        }
+
+        $data = @scandir($path);
+
+        if ( $data === false ) {
+            return $arr;
+        }
+
         foreach ($data as $value){
             if($value != '.' && $value != '..'){
                 if(is_file($path.DIRECTORY_SEPARATOR.$value)){

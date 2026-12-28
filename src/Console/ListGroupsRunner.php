@@ -22,9 +22,15 @@ class ListGroupsRunner
         $rootDir = Runtime::basePath().DIRECTORY_SEPARATOR.Runtime::config()->get('root_dir');
         try {
 
+            $headerDir = $rootDir . DIRECTORY_SEPARATOR . '_header';
+
             if ( ! is_dir($rootDir) ) {
-                mkdir($rootDir . DIRECTORY_SEPARATOR . '_header', 0755 ,true);
+                mkdir($headerDir, 0755, true);
                 $write('Root directory "' . $rootDir . '" has been created.');
+            }
+
+            if ( ! is_dir($headerDir) && ! mkdir($headerDir, 0755) && ! is_dir($headerDir) ) {
+                throw new \Exception('Fail to create directory "' . $headerDir . '".');
             }
 
             $directories = array_map(function ($directory) {

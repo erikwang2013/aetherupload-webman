@@ -91,7 +91,11 @@ class CleanUpDirectoryRunner
 
     private function getDirs($path)
     {
-        $dir = opendir($path);
+        if ( ! is_dir($path) ) {
+            return;
+        }
+
+        $dir = @opendir($path);
 
         if ( $dir === false ) {
             return;
@@ -108,7 +112,11 @@ class CleanUpDirectoryRunner
 
     private function getFiles($path)
     {
-        $dir = opendir($path);
+        if ( ! is_dir($path) ) {
+            return;
+        }
+
+        $dir = @opendir($path);
 
         if ( $dir === false ) {
             return;
