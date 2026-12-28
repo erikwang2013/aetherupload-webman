@@ -199,6 +199,27 @@ class InputTypeBoundaryTest extends TestCase
     }
 
     /**
+     * 字段名写成 resource_chunk[] 时 webman 的 Request::file() 返回 UploadFile 数组，
+     * 控制器把上传对象解析放在 try 之外，类型守卫缺失会抛 TypeError 逃成 500。
+     * 与其它无效分块一样：必须降级成 upload_error，且不得销毁已拼好的进度。
+     */
+    public function testArrayResourceChunkFileIsRejectedWithoutTypeError(): void
+    {
+        $this->createDirs();
+        file_put_contents($this->partPath($this->fxTempBase), '');
+        file_put_contents($this->headerPath($this->fxTempBase), '0');
+
+        $request = $this->saveChunkRequest();
+        $request->files['resource_chunk'] = [$this->chunkObject('x')];
+
+        $result = $this->decoded($this->runSaveChunk($request));
+
+        $this->assertSame('upload_error', $result['error']);
+        $this->assertSame('', $result['savedPath']);
+        $this->assertFileExists($this->partPath($this->fxTempBase), '无效分块不得销毁已拼好的进度');
+    }
+
+    /**
      * 数组型 locale 必须优雅降级（实现里非字符串回落到默认 'en'），
      * 不能透传给 setLocale(string) 抛 TypeError 变成 500。
      */

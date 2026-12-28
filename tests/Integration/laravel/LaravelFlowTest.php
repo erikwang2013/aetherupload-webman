@@ -21,7 +21,7 @@ use Throwable;
  * Laravel 真实端到端：真 laravel/framework（orchestra/testbench 起的最小宿主应用）+ 真路由 + 真 HTTP
  * 内核 + 真文件系统 + 真 Redis。
  *
- * 这一层才是「Laravel 可用」的证据；tests/ 下的 227 个用例用的是替身，只覆盖内核逻辑。
+ * 这一层才是「Laravel 可用」的证据；tests/ 下的 309 个用例用的是替身，只覆盖内核逻辑。
  * 应用准备与装配见同目录 ci.sh / bootstrap.php / Harness.php，断言清单见 FlowAssertions。
  */
 class LaravelFlowTest extends TestCase

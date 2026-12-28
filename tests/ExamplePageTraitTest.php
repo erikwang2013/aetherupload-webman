@@ -39,6 +39,27 @@ class ExamplePageTraitTest extends TestCase
         $this->assertStringContainsString('file_202608_abc.gif', $html);
     }
 
+    public function testPostExamplePageIgnoresArrayFile1WithoutPhpWarning(): void
+    {
+        TestState::$request = new Request(['file1' => ['file_202608_abc.gif']]);
+
+        $warnings = [];
+        set_error_handler(static function (int $level, string $message) use (&$warnings) {
+            $warnings[] = $message;
+
+            return true;
+        });
+
+        try {
+            $html = $this->page()->postExamplePage();
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame([], $warnings, '数组型 file1 触发了 PHP 警告：' . implode(' | ', $warnings));
+        $this->assertStringNotContainsString('Array', $html, '数组 file1 不得被 (string) 转成 "Array" 拼进链接');
+    }
+
     public function testExamplePageSourceReadsRealViewFile()
     {
         $source = $this->page()->examplePageSource();

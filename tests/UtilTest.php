@@ -134,6 +134,24 @@ class UtilTest extends TestCase
         $this->assertArrayNotHasKey('file_abc', TestState::$redisHash['aetherupload_resource']);
     }
 
+    public function testDeleteResourceIsIdempotentWhenFileIsMissingAndClearsRedisRecord(): void
+    {
+        TestState::$redisHash['aetherupload_resource']['file_abc'] = 'file_201701_abc.gif';
+        TestState::$redisStrings['aetherupload:resource:file_abc'] = 'file_201701_abc.gif';
+
+        $this->assertTrue(Util::deleteResource('file_201701_abc.gif'), '文件已不存在时必须按幂等返回 true');
+        $this->assertArrayNotHasKey('file_abc', TestState::$redisHash['aetherupload_resource'], '文件缺失时也必须清理秒传记录');
+        $this->assertArrayNotHasKey('aetherupload:resource:file_abc', TestState::$redisStrings, '文件缺失时也必须清理秒传记录');
+    }
+
+    public function testDeleteResourceIsIdempotentWhenRedisRecordIsMissing(): void
+    {
+        $file = $this->makeResourceFile('201701', 'abc.jpg');
+
+        $this->assertTrue(Util::deleteResource('file_201701_abc.jpg'), '秒传记录已不存在时必须按幂等返回 true');
+        $this->assertFileDoesNotExist($file);
+    }
+
     public function testDeleteResourceReturnsFalseForUnknownGroup(): void
     {
         $this->assertFalse(Util::deleteResource('nope_201701_abc.jpg'));

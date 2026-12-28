@@ -6,7 +6,8 @@ trait ExamplePageTrait
 
     function postExamplePage()
     {
-        $file1 = htmlspecialchars((string)Runtime::request()->input('file1'), ENT_QUOTES, 'UTF-8');
+        $file1Input = Runtime::request()->input('file1');
+        $file1 = htmlspecialchars(is_scalar($file1Input) ? (string)$file1Input : '', ENT_QUOTES, 'UTF-8');
 
         return '表单提交的数据（已上传资源的保存路径）：'.
          '<pre>'.

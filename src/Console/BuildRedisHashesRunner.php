@@ -38,8 +38,11 @@ class BuildRedisHashesRunner
 
             foreach ( Runtime::config()->get('groups') as $groupName => $group ) {
 
+                // 数字字符串键会被 PHP 转成 int，统一转回字符串再参与校验与 savedPath 编码
+                $groupName = (string)$groupName;
+
                 // 分组名参与存储路径的编码，含下划线时写进去的记录永远解码不回来，跳过并告警而不是报成功
-                if ( ! is_string($groupName) || str_contains($groupName, '_') ) {
+                if ( str_contains($groupName, '_') ) {
                     $write('Invalid group name "' . $groupName . '": underscore is not allowed, skipped.');
 
                     continue;

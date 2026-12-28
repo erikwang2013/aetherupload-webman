@@ -161,6 +161,41 @@ class BuildRedisHashesCommandTest extends TestCase
     }
 
     /**
+     * 数字字符串分组名（如 '123'）作为 PHP 数组键会变成 int；ConfigMapper 与上传链路按字符串分组名照常工作。
+     * build 之前用 ! is_string($groupName) 把数字分组当成含下划线非法分组跳过（还报误导性告警），
+     * 重建后该分组的秒传索引静默消失。数字键必须按字符串分组名照常索引。
+     */
+    public function testBuildIndexesNumericGroupNames(): void
+    {
+        if ( ! $this->commandClassLoads() ) {
+            $this->markTestSkipped('命令类在当前 symfony/console 下无法加载，见同类前置用例');
+        }
+
+        TestState::set(TestState::PREFIX . '.groups.123', [
+            'group_dir'                    => 'num',
+            'resource_maxsize'             => 104857600,
+            'resource_extensions'          => ['gif'],
+            'event_before_upload_complete' => false,
+            'event_upload_complete'        => false,
+        ]);
+        TestState::resetConfigMapper();
+
+        $dir = TestState::$basePath . '/' . self::ROOT_DIR . '/num/' . self::SUB_DIR;
+        mkdir($dir, 0777, true);
+        file_put_contents($dir . '/' . self::RESOURCE_HASH . '.gif', 'GIF89a');
+
+        [$exitCode, $output] = $this->runBuild();
+
+        $this->assertSame(Command::SUCCESS, $exitCode, $output);
+        $this->assertStringNotContainsString('Invalid group name', $output);
+        $this->assertStringContainsString('1 items have been set in Redis.', $output);
+
+        $key = RedisSavedPath::getKey('123', self::RESOURCE_HASH);
+        $this->assertTrue(RedisSavedPath::exists($key), '数字分组名的资源应照常进入秒传索引');
+        $this->assertSame('123_' . self::SUB_DIR . '_' . self::RESOURCE_HASH . '.gif', RedisSavedPath::get($key));
+    }
+
+    /**
      * 配置了分组但目录尚未创建（未跑 aetherupload:groups、或挂载缺失）时：
      * 不得产生 PHP warning，必须跳过该分组并继续重建其它分组。
      */
