@@ -32,8 +32,9 @@ class LaravelRequest implements RequestInterface
 
         $file = $request->file($key);
 
-        // Illuminate\Http\UploadedFile 继承 Symfony 的 UploadedFile，自带 isValid()/getRealPath()
-        return $file === null ? null : new UploadedFile($file);
+        // Illuminate\Http\UploadedFile 继承 Symfony 的 UploadedFile，自带 isValid()/getRealPath()；
+        // 字段名写成 resource_chunk[] 时 file() 返回数组，视为「没有文件」
+        return is_object($file) ? new UploadedFile($file) : null;
     }
 
     public function all(): array

@@ -29,7 +29,8 @@ class WebmanRequest implements RequestInterface
 
         $file = $request->file($key);
 
-        return $file === null ? null : new UploadedFile($file);
+        // 字段名写成 resource_chunk[] 时 webman 的 Request::file() 返回 UploadFile 数组，视为「没有文件」
+        return is_object($file) ? new UploadedFile($file) : null;
     }
 
     public function all(): array
