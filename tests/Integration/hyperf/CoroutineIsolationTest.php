@@ -122,8 +122,7 @@ class CoroutineIsolationTest extends TestCase
      *   file  + 200000000  → 拒绝    证明 file 不是「一律放行」
      * 前两行互为对照：只有「每个请求读到了自己分组的上限」才能同时成立。
      *
-     * 断言只压裁决（error 是否为 0），不压错误原文：内核 fail() 只把「未翻译的 key」
-     * 原样透出，其余一律回 upload_error 的译文，措辞属于内核行为、不是本适配器的契约。
+     * 断言只压裁决（error 是否为 0），不压错误原文：措辞属于内核行为、不是本适配器的契约。
      *
      * swoole 的 file hook（bin/hyperf.php 里的 DefaultOption::hookFlags()，全开）让 preprocess 里的
      * 文件操作会让出协程，单 worker（server.php: worker_num=1）下这些请求是真的交错执行的。
@@ -132,7 +131,7 @@ class CoroutineIsolationTest extends TestCase
      *   - 串行那一遍本身就是「读到自己的分组配置」的判据（30M 放行 / 30M 拒绝 互为对照）；
      *   - 顺带把该分组的当日目录建出来 —— 内核 PartialResource::createGroupSubDir()（src 里，不在
      *     本适配器可改范围）是 file_exists→mkdir 的 TOCTOU：冷目录上并发首传时，抢输的那个协程
-     *     mkdir 返回 false → 直接 upload_error。那是内核的竞态，与本用例要证的「分组配置隔离」
+     *     mkdir 返回 false → 返回 create_subfolder_fail。那是内核的竞态，与本用例要证的「分组配置隔离」
      *     无关，混进来只会让这条用例时红时绿。
      */
     public function testConcurrentRequestsKeepOwnGroupConfig(): void

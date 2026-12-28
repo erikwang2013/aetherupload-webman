@@ -13,7 +13,8 @@ use AetherUpload\Runtime;
  * 因为它们的语义差别恰恰是内核依赖的那两点（未命中返回什么、语种存哪）。
  *
  * 两条硬性语义：
- *  - **未命中返回 key 本身**。UploadController::fail() 靠「异常消息 == 翻译 key」判定错误能否对外暴露；
+ *  - **未命中返回 key 本身**。抛出点用 Runtime::trans('key') 生成异常消息，UploadController::fail()
+ *    同时比对原始 key 与当前语种译文，未命中时对外文案就是字面 key（不能泄漏空串或宿主 id）；
  *    这里刻意**不做 fallback**（不回落 en）：命中不了就是未命中，集成套件的 [6] 号断言靠这一点成立。
  *  - **setLocale 不得跨请求泄漏**：语种存在 RequestContext 里，执行上下文（请求）一换就复位。
  */

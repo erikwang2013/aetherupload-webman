@@ -19,7 +19,7 @@ class LaravelTranslator implements TranslatorInterface
         $result = trans($fullKey);
 
         // Laravel 未命中时返回的是**完整 id**（aetherupload::messages.upload_error），
-        // 而内核 UploadController::fail() 的白名单判定依赖「未命中 == 逻辑 key」，
+        // 内核契约要求未命中返回逻辑 key（否则异常消息与对外错误文案会泄漏完整 id），
         // 因此这里必须把完整 id 回退成 $key 本身。
         return is_string($result) && $result !== '' && $result !== $fullKey ? $result : $key;
     }

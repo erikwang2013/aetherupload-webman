@@ -2,7 +2,10 @@
 
 namespace AetherUpload\Tests;
 
+use AetherUpload\Adapter\Webman\WebmanAdapter;
+use AetherUpload\Contract\TranslatorInterface;
 use AetherUpload\RedisSavedPath;
+use AetherUpload\Runtime;
 use AetherUpload\Tests\Support\TestState;
 use AetherUpload\UploadController;
 use PHPUnit\Framework\TestCase;
@@ -217,6 +220,65 @@ class UploadControllerTest extends TestCase
         $this->assertSame('invalid_resource_size', $this->decoded($resp)['error']);
     }
 
+    public function testPreprocessRejectsNegativeSizeResource()
+    {
+        $this->createDirs();
+        $resp = $this->runPreprocess($this->preprocessRequest(['resource_size' => '-1']));
+
+        $this->assertSame('invalid_resource_size', $this->decoded($resp)['error']);
+    }
+
+    public function testPreprocessExposesTranslatedKnownErrorInsteadOfCollapsingToUploadError()
+    {
+        $translator = new class implements TranslatorInterface {
+            public function trans(string $key): string
+            {
+                $messages = [
+                    'invalid_resource_size' => 'Error: invalid resource size',
+                    'upload_error' => 'Error: error occurs during upload',
+                ];
+
+                return $messages[$key] ?? $key;
+            }
+
+            public function setLocale(string $locale): void
+            {
+            }
+
+            public function getLocale(): string
+            {
+                return 'en';
+            }
+
+            public function loadMessages(string $directory, string $locale): void
+            {
+            }
+        };
+
+        // 真实宿主翻译器把 key 译成文案；fail() 必须仍能识别为已知错误而不是塌缩成 upload_error
+        Runtime::bind(new class($translator) extends WebmanAdapter {
+            private TranslatorInterface $testTranslator;
+
+            public function __construct(TranslatorInterface $translator)
+            {
+                $this->testTranslator = $translator;
+            }
+
+            public function translator(): TranslatorInterface
+            {
+                return $this->testTranslator;
+            }
+        });
+
+        try {
+            $resp = $this->runPreprocess($this->preprocessRequest(['resource_size' => '104857601']));
+        } finally {
+            Runtime::bind(new WebmanAdapter());
+        }
+
+        $this->assertSame('Error: invalid resource size', $this->decoded($resp)['error']);
+    }
+
     public function testPreprocessRejectsForbiddenExtension()
     {
         $resp = $this->runPreprocess($this->preprocessRequest(['resource_name' => 'a.php']));
@@ -350,6 +412,28 @@ class UploadControllerTest extends TestCase
         ));
 
         $this->assertSame('invalid_resource_size', $this->decoded($resp)['error']);
+        $this->assertFileDoesNotExist($this->partPath());
+        $this->assertFileDoesNotExist($this->headerPath());
+    }
+
+    public function testSaveChunkEnforcesMaxSizeAcrossChunks()
+    {
+        TestState::set(self::PREFIX . '.groups.file.resource_maxsize', 10);
+        $this->createPartAndHeader('0');
+
+        $resp1 = $this->runSaveChunk($this->saveChunkRequest(
+            ['chunk_index' => '1', 'chunk_total' => '3'],
+            $this->chunkObject('12345')
+        ));
+        $this->assertSame(0, $this->decoded($resp1)['error']);
+        $this->assertSame('12345', file_get_contents($this->partPath()));
+
+        // 第二块把总量推到 11 > 10：增量大小检查必须计入已写入的分块，而不是只看当前分块
+        $resp2 = $this->runSaveChunk($this->saveChunkRequest(
+            ['chunk_index' => '2', 'chunk_total' => '3'],
+            $this->chunkObject('123456')
+        ));
+        $this->assertSame('invalid_resource_size', $this->decoded($resp2)['error']);
         $this->assertFileDoesNotExist($this->partPath());
         $this->assertFileDoesNotExist($this->headerPath());
     }

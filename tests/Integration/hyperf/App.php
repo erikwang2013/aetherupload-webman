@@ -137,7 +137,7 @@ final class App
         self::patchConfigs($root);
 
         // 按（已改写的）分组配置补齐 storage/app/aetherupload/<group_dir>：
-        // PartialResource::createGroupSubDir() 是非递归 mkdir，父目录不存在就直接 upload_error。
+        // PartialResource::createGroupSubDir() 是非递归 mkdir，父目录不存在就返回 create_subfolder_fail。
         // 命令幂等，每次 ensure 跑一遍。
         self::run(self::hyperf('aetherupload:groups'), $root);
     }
