@@ -2,7 +2,7 @@
 
 **日期**: 2026-09-25
 
-> **2026-12-29 当前基线**：单元套件 **304 tests / 977 assertions**（本机 PHP 8.5 + PHPUnit 10.5，0 失败 / 0 错误；较 2026-11-05 增加 10 条用例 / 38 条断言，覆盖已知错误译文映射、负数 size 拒绝、webman 插件 `enable` 清单键、S3 multipart 失败路径 HEAD 异常仍 abort、控制台命令缺失目录容错、跨分块大小累计校验）；webman E2E 5/5、原生 PHP E2E 8/8 通过。本文其余数字（237/660、覆盖率 81.68%）是 2026-09-25 的历史快照，覆盖率未重跑。
+> **2026-12-29 当前基线**：单元套件 **309 tests / 992 assertions**（本机 PHP 8.5 + PHPUnit 10.5，0 失败 / 0 错误；覆盖已知错误译文映射、负数 size 拒绝、webman 插件 `enable` 清单键、S3 multipart 失败路径 HEAD 异常仍 abort、控制台命令缺失目录容错、跨分块大小累计校验，以及本轮 5 条回归：webman/Laravel 适配器对 `resource_chunk[]` 多文件数组降级、`deleteResource` 缺失文件幂等并清理秒传记录、`aetherupload:build` 索引数字分组名、示例页数组 `file1` 不触发警告）；webman E2E 5/5、原生 PHP E2E 8/8 通过。本文其余数字（237/660、覆盖率 81.68%）是 2026-09-25 的历史快照，覆盖率未重跑。
 
 **运行环境**: PHP 8.0 / 8.3 / 8.4（php:*-cli-alpine, Docker）· PHPUnit 9.6（PHP 8.0 上 composer 解析到的版本）与 10.5（8.1+）· pcov 1.0.12 覆盖率驱动
 **测试命令**:
