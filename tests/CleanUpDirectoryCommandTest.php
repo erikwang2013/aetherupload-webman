@@ -114,4 +114,39 @@ class CleanUpDirectoryCommandTest extends TestCase
         $this->assertFileDoesNotExist($oldHeader, '超过 days 的 header 必须删除');
         $this->assertFileDoesNotExist($oldPart, '超过 days 的 .part 必须删除');
     }
+
+    /**
+     * _header 或已配置分组目录缺失（如未跑 aetherupload:groups）时，清理命令应静默跳过，不得产生 PHP 警告。
+     */
+    public function testCleanToleratesMissingDirectoriesWithoutWarnings(): void
+    {
+        if ( ! $this->commandClassLoads() ) {
+            $this->markTestSkipped('命令类在当前 symfony/console 下无法加载，先看 testCommandClassIsLoadableWithInstalledSymfonyConsole');
+        }
+
+        TestState::set(TestState::PREFIX . '.groups.missing', [
+            'group_dir'                    => 'missing',
+            'resource_maxsize'             => 104857600,
+            'resource_extensions'          => ['gif'],
+            'event_before_upload_complete' => false,
+            'event_upload_complete'        => false,
+        ]);
+        TestState::resetConfigMapper();
+
+        $warnings = [];
+        set_error_handler(function ($severity, $message) use (&$warnings) {
+            $warnings[] = $message;
+
+            return true;
+        });
+
+        try {
+            $exitCode = $this->runClean(2);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame([], $warnings, '缺失目录不得触发 PHP 警告：' . implode('; ', $warnings));
+        $this->assertSame(Command::SUCCESS, $exitCode);
+    }
 }

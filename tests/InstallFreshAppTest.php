@@ -79,7 +79,7 @@ class InstallFreshAppTest extends TestCase
         $this->assertDirectoryExists($root . '/_header');
         $this->assertDirectoryExists(
             $root . '/file',
-            '分组目录没建出来 —— preprocess 会因为 createGroupSubDir() 的非递归 mkdir 失败，且错误被塌缩成通用 upload_error'
+            '分组目录没建出来 —— preprocess 会因为 createGroupSubDir() 的非递归 mkdir 失败，并返回 create_subfolder_fail'
         );
     }
 

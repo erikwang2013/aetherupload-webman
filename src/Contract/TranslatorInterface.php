@@ -8,8 +8,9 @@ interface TranslatorInterface
      * 取翻译文本。
      *
      * 硬性语义：**未命中时必须返回 $key 本身**。
-     * UploadController::fail() 依据「异常消息 == 翻译 key」判定错误是否可对外暴露，
-     * 宿主翻译器若在未命中时返回空串或完整 id（Laravel 的 domain 形式），这条判定会静默失效。
+     * 抛出点用 Runtime::trans('key') 构造异常消息；UploadController::fail() 同时比对原始 key 与
+     * 当前语种的译文来判定错误能否对外暴露。宿主翻译器若未命中时返回空串或完整 id（Laravel 的
+     * domain 形式），错误文案会把内部 id 或空串暴露给客户端。
      */
     public function trans(string $key): string;
 

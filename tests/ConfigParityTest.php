@@ -17,7 +17,26 @@ class ConfigParityTest extends TestCase
 {
     private function webmanConfig(): array
     {
+        $config = $this->webmanFile();
+
+        // enable 是 webman 插件清单键（框架据此决定是否加载插件配置与路由），不是内核逻辑键
+        unset($config['enable']);
+
+        return $config;
+    }
+
+    private function webmanFile(): array
+    {
         return require __DIR__ . '/../config/app.php';
+    }
+
+    /** 守护：缺了 enable 时 webman 会静默跳过本插件的配置与 route.php，所有路由 404 */
+    public function testWebmanPluginConfigEnablesPluginLoading(): void
+    {
+        $this->assertTrue(
+            $this->webmanFile()['enable'] ?? null,
+            'config/app.php 必须有 enable => true：webman 用它决定是否加载插件配置与路由'
+        );
     }
 
     private function flatConfig(): array

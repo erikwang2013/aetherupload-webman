@@ -159,4 +159,85 @@ class BuildRedisHashesCommandTest extends TestCase
         );
         $this->assertCount(1, TestState::$redisStrings, '索引里混进了非法分组的记录：' . implode(', ', array_keys(TestState::$redisStrings)));
     }
+
+    /**
+     * 配置了分组但目录尚未创建（未跑 aetherupload:groups、或挂载缺失）时：
+     * 不得产生 PHP warning，必须跳过该分组并继续重建其它分组。
+     */
+    public function testBuildSkipsMissingGroupDirectoryWithoutWarnings(): void
+    {
+        if ( ! $this->commandClassLoads() ) {
+            $this->markTestSkipped('命令类在当前 symfony/console 下无法加载，见同类前置用例');
+        }
+
+        $validDir = TestState::$basePath . '/' . self::ROOT_DIR . '/file/' . self::SUB_DIR;
+        mkdir($validDir, 0777, true);
+        file_put_contents($validDir . '/' . self::RESOURCE_HASH . '.gif', 'GIF89a');
+        RedisSavedPath::set('file_stalehash', 'file_' . self::SUB_DIR . '_stalehash.gif');
+
+        TestState::set(TestState::PREFIX . '.groups.missing', [
+            'group_dir'                    => 'missing',
+            'resource_maxsize'             => 104857600,
+            'resource_extensions'          => ['gif'],
+            'event_before_upload_complete' => false,
+            'event_upload_complete'        => false,
+        ]);
+        TestState::resetConfigMapper();
+
+        $warnings = [];
+        set_error_handler(function ($severity, $message) use (&$warnings) {
+            $warnings[] = $message;
+
+            return true;
+        });
+
+        try {
+            [$exitCode, $output] = $this->runBuild();
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame([], $warnings, '缺失分组目录不得触发 PHP 警告：' . implode('; ', $warnings));
+        $this->assertSame(Command::SUCCESS, $exitCode, $output);
+        $this->assertStringContainsString('does not exist', $output);
+        $this->assertStringContainsString('skipped', $output);
+        $this->assertStringContainsString('1 items have been set in Redis.', $output);
+
+        $key = RedisSavedPath::getKey('file', self::RESOURCE_HASH);
+        $this->assertTrue(RedisSavedPath::exists($key), '合法分组的资源应照常重建');
+        $this->assertFalse(RedisSavedPath::exists('file_stalehash'), '陈旧索引应被清掉');
+        $this->assertCount(1, TestState::$redisStrings);
+    }
+
+    /**
+     * root_dir 整体不存在时重建命令必须失败并保留现有索引，而不是清空索引后报 0 items + Done。
+     */
+    public function testBuildFailsWithoutWipingIndexWhenRootDirectoryMissing(): void
+    {
+        if ( ! $this->commandClassLoads() ) {
+            $this->markTestSkipped('命令类在当前 symfony/console 下无法加载，见同类前置用例');
+        }
+
+        RedisSavedPath::set('file_stalehash', 'file_' . self::SUB_DIR . '_stalehash.gif');
+
+        $warnings = [];
+        set_error_handler(function ($severity, $message) use (&$warnings) {
+            $warnings[] = $message;
+
+            return true;
+        });
+
+        try {
+            [$exitCode, $output] = $this->runBuild();
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame([], $warnings, '缺失 root_dir 不得触发 PHP 警告：' . implode('; ', $warnings));
+        $this->assertSame(Command::FAILURE, $exitCode, $output);
+        $this->assertStringContainsString('Error:', $output);
+        $this->assertStringContainsString('does not exist', $output);
+        $this->assertTrue(RedisSavedPath::exists('file_stalehash'), 'root_dir 缺失时不得清空既有秒传索引');
+        $this->assertCount(1, TestState::$redisStrings);
+    }
 }

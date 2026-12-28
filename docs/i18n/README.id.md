@@ -180,7 +180,7 @@ Inti (chunk, lanjut-unggah, unggah instan, verifikasi, pengalamatan) terpisah da
 Apa pun host-nya, setelah paket terpasang ada dua tindakan yang **wajib** dilakukan (pada webman keduanya dikerjakan otomatis oleh skrip instalasi; host lain harus menjalankan perintahnya sendiri secara manual):
 
 1. **Buat direktori penyimpanan**: `aetherupload:groups` — membuat `root_dir`, `_header`, dan direktori setiap grup.
-   **Tanpa ini pasti gagal**: `createGroupSubDir()` di inti adalah `mkdir` non-rekursif, sehingga bila direktori induknya tidak ada ia langsung mengembalikan false, dan galatnya diterjemahkan secara seragam menjadi `upload_error` yang umum sehingga sulit terlihat bahwa masalahnya ada di direktori.
+   **Tanpa ini pasti gagal**: `createGroupSubDir()` di inti adalah `mkdir` non-rekursif, sehingga bila direktori induknya tidak ada ia langsung mengembalikan false, dan galatnya dilaporkan jelas sebagai `create_subfolder_fail` ("Error: fail to create subfolder"), sehingga masalah direktori mudah dikenali.
 2. **Publikasikan berkas**: `aetherupload:publish` (untuk Laravel gunakan `vendor:publish --tag=aetherupload-*`) — menaruh berkas bahasa dan `js` frontend ke lokasi yang dapat diakses host.
 
 > Pemisah pada nama perintah mengikuti konvensi konsol masing-masing framework: webman / Laravel / ThinkPHP / Symfony / Hyperf / Slim / PHP native memakai `:`, sedangkan **Yii2 dan Yii3 memakai `/`** (`php yii aetherupload/groups`). Contoh tiap framework di bawah ini dapat disalin dan dijalankan langsung.

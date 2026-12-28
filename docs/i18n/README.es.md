@@ -180,7 +180,7 @@ El núcleo (bloques, reanudación, subida instantánea, verificación, direccion
 Sea cual sea el anfitrión, después de instalar el paquete hay dos acciones **obligatorias** (en webman las hace solo el script de instalación; en los demás anfitriones hay que ejecutar a mano el comando correspondiente):
 
 1. **Crear los directorios de almacenamiento**: `aetherupload:groups` — crea `root_dir`, `_header` y los directorios de cada grupo.
-   **Si no se crean, falla seguro**: el `createGroupSubDir()` del núcleo es un `mkdir` no recursivo y devuelve false directamente cuando falta el directorio padre, y el error se traduce siempre a un genérico `upload_error`, así que al depurar cuesta ver que el problema son los directorios.
+   **Si no se crean, falla seguro**: el `createGroupSubDir()` del núcleo es un `mkdir` no recursivo y devuelve false directamente cuando falta el directorio padre; el error se reporta claramente como `create_subfolder_fail` ("Error: fail to create subfolder"), así que el problema de directorios se detecta a simple vista.
 2. **Publicar archivos**: `aetherupload:publish` (en Laravel, `vendor:publish --tag=aetherupload-*`) — deja los archivos de idioma y el `js` de frontend en una ubicación accesible para el anfitrión.
 
 > El separador del nombre del comando sigue la convención de consola de cada framework: webman / Laravel / ThinkPHP / Symfony / Hyperf / Slim / PHP nativo usan `:`, y **Yii2 e Yii3 usan `/`** (`php yii aetherupload/groups`). Los ejemplos de cada uno de los de abajo se pueden copiar y ejecutar tal cual.

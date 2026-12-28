@@ -180,7 +180,7 @@ kernel (chunk, resume, Instant Upload, যাচাই, addressing) host framewo
 যে host-ই হোক, package install করার পর দুটি **অবশ্যই করার** কাজ আছে (webman-এ install script নিজেই করে দেয়, বাকি host-গুলোতে সংশ্লিষ্ট command নিজে চালাতে হয়):
 
 1. **storage directory তৈরি করা**: `aetherupload:groups` —— `root_dir`, `_header` ও প্রতিটি group-এর directory তৈরি করে।
-   **না বানালে অবশ্যই ব্যর্থ হবে**: kernel-এর `createGroupSubDir()` recursive নয় এমন `mkdir` ব্যবহার করে; parent directory না থাকলে সরাসরি false ফেরত দেয়, আর error-টি সব ক্ষেত্রেই সাধারণ `upload_error`-এ অনূদিত হয় — তাই সমস্যা খুঁজতে গিয়ে directory-র বিষয়টি বোঝা যায় না।
+   **না বানালে অবশ্যই ব্যর্থ হবে**: kernel-এর `createGroupSubDir()` recursive নয় এমন `mkdir` ব্যবহার করে; parent directory না থাকলে সরাসরি false ফেরত দেয়, আর error স্পষ্টভাবে `create_subfolder_fail` ("Error: fail to create subfolder") হিসেবে রিপোর্ট হয় — তাই directory-র সমস্যাটি সহজেই ধরা পড়ে।
 2. **file publish করা**: `aetherupload:publish` (Laravel-এ `vendor:publish --tag=aetherupload-*`) —— language file ও frontend `js` host যেখানে পৌঁছাতে পারে এমন জায়গায় রাখে।
 
 > command নামের separator প্রতিটি framework-এর console রীতিনীতি অনুসরণ করে: webman / Laravel / ThinkPHP / Symfony / Hyperf / Slim / নেটিভ PHP-তে `:`, আর **Yii2 ও Yii3-তে `/`** (`php yii aetherupload/groups`)। নিচে প্রতিটির উদাহরণ সরাসরি copy করে চালানো যায়।

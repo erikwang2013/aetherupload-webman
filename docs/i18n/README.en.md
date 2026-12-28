@@ -180,7 +180,7 @@ The core (chunking, resume, instant upload, validation, addressing) is decoupled
 Whichever host you use, two steps are **mandatory** after installing the package (webman runs them automatically from its install script; the other hosts need the matching commands run by hand):
 
 1. **Create the storage directories**: `aetherupload:groups` — creates `root_dir`, `_header`, and one directory per group.
-   **Skip this and uploads always fail**: the core's `createGroupSubDir()` uses a non-recursive `mkdir` and returns false when the parent directory is missing, and that error is translated into a generic `upload_error`, so it is very hard to trace back to a missing directory.
+   **Skip this and uploads always fail**: the core's `createGroupSubDir()` uses a non-recursive `mkdir` and returns false when the parent directory is missing; the error is reported as `create_subfolder_fail` ("Error: fail to create subfolder"), so the missing directory is easy to spot.
 2. **Publish files**: `aetherupload:publish` (on Laravel, `vendor:publish --tag=aetherupload-*`) — puts the language files and the frontend `js` where the host can serve them.
 
 > The separator in command names follows each framework's console convention: webman / Laravel / ThinkPHP / Symfony / Hyperf / Slim / native PHP use `:`, and **Yii2 and Yii3 use `/`** (`php yii aetherupload/groups`). Every example below can be copied and run as it stands.

@@ -293,6 +293,35 @@ class S3ClientTest extends TestCase
         $this->assertSame('http://127.0.0.1:9900/b/gd/sub/a.gif?uploadId=u-1', $last['url'], '必须发 AbortMultipartUpload');
     }
 
+    public function testCompleteFailureStillAbortsWhenHeadCheckFails(): void
+    {
+        $file = $this->writeFile('small.gif', 'abc');
+        $transport = new FakeS3Transport();
+        $transport->respond(200, [], '<InitiateMultipartUploadResult><UploadId>u-1</UploadId></InitiateMultipartUploadResult>');
+        $transport->respond(200, ['etag' => '"e1"']);
+        $transport->respond(200, [], '<Error><Code>InternalError</Code><Message>x</Message></Error>');
+        // 失败路径的 HEAD 确认本身网络异常（重试 3 次均失败）
+        $transport->failWith(new \Exception('head timeout'));
+        $transport->failWith(new \Exception('head timeout'));
+        $transport->failWith(new \Exception('head timeout'));
+        $transport->respond(204); // AbortMultipartUpload
+
+        $error = $this->capture(function () use ($transport, $file) {
+            $this->client($transport)->multipart('gd/sub/a.gif', $file, 'image/gif');
+        });
+
+        $this->assertNotNull($error);
+        $this->assertStringContainsString('InternalError', $error->getMessage(), 'HEAD 失败不得掩盖原始 CompleteMultipartUpload 错误');
+        $this->assertSame(
+            ['POST', 'PUT', 'POST', 'HEAD', 'HEAD', 'HEAD', 'DELETE'],
+            $transport->methods(),
+            'HEAD 失败后仍必须发 AbortMultipartUpload'
+        );
+        $last = $transport->requests[count($transport->requests) - 1];
+        $this->assertSame('http://127.0.0.1:9900/b/gd/sub/a.gif?uploadId=u-1', $last['url']);
+        $this->assertSame(0, $transport->remaining());
+    }
+
     public function testLostCompleteResponseIsRescuedByHeadCheck(): void
     {
         $file = $this->writeFile('small.gif', 'abc');

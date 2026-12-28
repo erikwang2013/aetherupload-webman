@@ -104,7 +104,7 @@ class PartialResource
     {
         $maxSize = (int)$this->maxSize;
 
-        if ( (int)$resourceSize === 0 || ((int)$resourceSize > $maxSize && $maxSize !== 0) ) {
+        if ( (int)$resourceSize <= 0 || ((int)$resourceSize > $maxSize && $maxSize !== 0) ) {
             throw new \Exception(Runtime::trans('invalid_resource_size'));
         }
 
@@ -153,7 +153,7 @@ class PartialResource
 
         // 并发首传时多个请求会同时走到这里抢建同一个子目录，抢输的一方 mkdir() 返回 false
         // 并产生 "mkdir(): File exists" 警告 —— 那不是错误，目录已被别人建好了。
-        // 标准做法是「失败后再查一次」，否则并发首传会被误判成 upload_error。
+        // 标准做法是「失败后再查一次」，否则并发首传会被误判成 create_subfolder_fail。
         if ( ! is_dir($groupSubDir) && ! @mkdir($groupSubDir, 0755) && ! is_dir($groupSubDir) ) {
             return false;
         }

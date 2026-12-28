@@ -117,7 +117,7 @@ final class App
         }
 
         // 分组目录：PartialResource::createGroupSubDir() 只做非递归 mkdir，父目录必须已存在，
-        // 否则每次 preprocess 都只会回一个笼统的 upload_error
+        // 否则每次 preprocess 都会返回 create_subfolder_fail
         self::console($root, 'aetherupload:groups');
 
         // 语言文件 / 前端资源 / 配置样例（已存在的文件不覆盖）

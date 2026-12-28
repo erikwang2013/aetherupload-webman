@@ -24,7 +24,13 @@ class UploadController
 
     private function fail(array $result, \Exception $e)
     {
-        return Responser::reportError($result, in_array($e->getMessage(), self::KNOWN_ERROR_MESSAGES, true) ? $e->getMessage() : Runtime::trans('upload_error'));
+        foreach ( self::KNOWN_ERROR_MESSAGES as $key ) {
+            if ( $e->getMessage() === $key || $e->getMessage() === Runtime::trans($key) ) {
+                return Responser::reportError($result, Runtime::trans($key));
+            }
+        }
+
+        return Responser::reportError($result, Runtime::trans('upload_error'));
     }
 
     public function __construct()

@@ -193,8 +193,15 @@ final class S3Client
             return;
         }
 
-        // 失败路径同样先 HEAD 确认（防「实际成功但响应异常」）
-        if ( $this->head($key) ) {
+        // 失败路径同样先 HEAD 确认（防「实际成功但响应异常」）；HEAD 自身失败不得掩盖原始错误或跳过 abort
+        $confirmed = false;
+        try {
+            $confirmed = $this->head($key);
+        } catch ( \Exception $headError ) {
+            // HEAD 失败不掩盖原始异常
+        }
+
+        if ( $confirmed ) {
             return;
         }
 

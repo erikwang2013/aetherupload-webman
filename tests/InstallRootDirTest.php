@@ -80,7 +80,7 @@ class InstallRootDirTest extends TestCase
         // 宿主配置里没有 groups 时，回落到插件自带的默认配置，把默认分组目录一并建出来。
         // 这一条很关键：全新安装时宿主的 config() 里必然还没有本插件的配置（配置文件正是本次安装才
         // 复制进去的），若不回落，默认分组目录永远不会被创建，此后每次 preprocess 都会失败
-        // ——createGroupSubDir() 是非递归 mkdir，父目录缺失直接返回 false，而错误又被塌缩成通用 upload_error。
+        // ——createGroupSubDir() 是非递归 mkdir，父目录缺失直接返回 false，并返回 create_subfolder_fail。
         // 见 tests/InstallFreshAppTest.php（含「只修一半」的红态验证）。
         $this->assertSame(['_header', 'file'], $this->entries($base . '/storage/app/aetherupload'));
     }

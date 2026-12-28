@@ -381,7 +381,7 @@ class SlimAdapterTest extends TestCase
         $translator->setLocale('en');
         $this->assertSame('Error: error occurs during upload', $translator->trans('upload_error'));
 
-        // 未装载的语种：必须回落成 key 本身，绝不做 en fallback（内核的 fail() 白名单靠这条）
+        // 未装载的语种：必须回落成 key 本身，绝不做 en fallback（内核契约：未命中返回 key 本身）
         $translator->setLocale('zz');
         $this->assertSame('upload_error', $translator->trans('upload_error'));
 

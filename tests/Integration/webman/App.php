@@ -509,7 +509,7 @@ final class App
         // 只跑一遍就够：Install::install() 在宿主 config() 读不到 groups/root_dir 时会回落到
         // 插件自带的 config/app.php，因此即便是全新应用（插件配置是本次才复制进去的），
         // storage/app/aetherupload/<group_dir> 也能建出来 —— PartialResource::createGroupSubDir()
-        // 用的是非递归 mkdir，父目录必须已存在，否则之后每次 preprocess 都只回笼统的 upload_error。
+        // 用的是非递归 mkdir，父目录必须已存在，否则之后每次 preprocess 都会返回 create_subfolder_fail。
         self::setup($root);
     }
 
