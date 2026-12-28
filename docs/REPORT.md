@@ -2,7 +2,7 @@
 
 **日期**: 2026-09-25
 
-> **2026-11-05 当前基线**：单元套件 **294 tests / 939 assertions**（本机 PHP 8.5 + PHPUnit 10.5，0 失败 / 0 错误；比 2026-10-19 少 1 条断言，因为删除了无用的 `enable` 配置键，配置一致性用例少遍历一个键）；本文其余数字（237/660、覆盖率 81.68%）是 2026-09-25 的历史快照，覆盖率未重跑。
+> **2026-12-29 当前基线**：单元套件 **304 tests / 977 assertions**（本机 PHP 8.5 + PHPUnit 10.5，0 失败 / 0 错误；较 2026-11-05 增加 10 条用例 / 38 条断言，覆盖已知错误译文映射、负数 size 拒绝、webman 插件 `enable` 清单键、S3 multipart 失败路径 HEAD 异常仍 abort、控制台命令缺失目录容错、跨分块大小累计校验）；webman E2E 5/5、原生 PHP E2E 8/8 通过。本文其余数字（237/660、覆盖率 81.68%）是 2026-09-25 的历史快照，覆盖率未重跑。
 
 **运行环境**: PHP 8.0 / 8.3 / 8.4（php:*-cli-alpine, Docker）· PHPUnit 9.6（PHP 8.0 上 composer 解析到的版本）与 10.5（8.1+）· pcov 1.0.12 覆盖率驱动
 **测试命令**:
@@ -272,8 +272,9 @@ PHP 8.1/8.2/8.3 由 CI 矩阵覆盖；CI 的 MinIO 步骤本机无法执行（�
   已改为 **CI 内从源码构建 MinIO**（Go 随 runner 预装 + `actions/cache` 缓存二进制）并改用官方 GitHub
   Release 的 mc 二进制（资产 URL 已核验）；本机等价流程全绿，修复后的 CI 绿灯以随后的运行记录为准。
 - **PHP 8.1/8.2/8.3** 本机未实跑（8.0/8.4 已跑，覆盖 PHPUnit 9.6/10.5 两条解析线）。
-- `UploadController::fail()` 以 `KNOWN_ERROR_MESSAGES`（键名）比对翻译文本、永远比不中——**既有已知限制**；
-  存储驱动错误到客户端一律呈 `upload_error`（服务端异常链保留原始原因）。
+- `UploadController::fail()` 仅对 `KNOWN_ERROR_MESSAGES` 中的已知错误返回当前语种的具体译文（含存储驱动的
+  `rename_resource_fail` / `delete_resource_fail`）；其它异常一律回退为 `upload_error` 译文，不向客户端泄漏内部异常信息。
+  （2026-12-29 修复：此前仅拿原始键名比对已翻译的消息，导致已知错误全部塌缩为 `upload_error`。）
 - S3 对象的 `aetherupload:build` 索引重建与清理仍为本地语义；S3 对象生命周期建议用桶策略；
   `nosniff` 只加在 302 响应（对象响应头由 S3 服务端决定）。
 - `tests/Integration/hyperf/*` 仍有 3 处 `curl_close()`（非本特性 diff；CI 跑 PHP 8.2 不受影响；

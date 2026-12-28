@@ -180,7 +180,7 @@ Le noyau (chunks, reprise, envoi instantané, contrôle, adressage) est découpl
 Quel que soit l'hôte, deux actions **obligatoires** suivent l'installation du paquet (webman les exécute automatiquement via le script d'installation ; pour les autres hôtes, il faut lancer soi-même les commandes correspondantes) :
 
 1. **Créer les répertoires de stockage** : `aetherupload:groups` — crée `root_dir`, `_header` et les répertoires de chaque groupe.
-   **Sans cette étape, l'échec est certain** : le `createGroupSubDir()` du noyau fait un `mkdir` non récursif ; si le répertoire parent manque, il renvoie false, et l'erreur est traduite uniformément en un vague `upload_error`, ce qui rend le diagnostic pénible — difficile d'y voir un problème de répertoire.
+   **Sans cette étape, l'échec est certain** : le `createGroupSubDir()` du noyau fait un `mkdir` non récursif ; si le répertoire parent manque, il renvoie false, et l'erreur est clairement signalée par `create_subfolder_fail` (« Error: fail to create subfolder »), ce qui permet de repérer immédiatement un problème de répertoire.
 2. **Publier les fichiers** : `aetherupload:publish` (sous Laravel, `vendor:publish --tag=aetherupload-*`) — place les fichiers de langue et le `js` front-end dans un emplacement accessible à l'hôte.
 
 > Le séparateur des noms de commandes suit la convention de console de chaque framework : webman / Laravel / ThinkPHP / Symfony / Hyperf / Slim / PHP natif utilisent `:`, **Yii2 et Yii3 utilisent `/`** (`php yii aetherupload/groups`). Les exemples ci-dessous, framework par framework, sont directement copiables.

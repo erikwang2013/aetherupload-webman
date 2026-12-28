@@ -184,7 +184,7 @@ aetherupload-webman/
 无论哪个宿主，装完包之后有两条**必做**动作（webman 由安装脚本自动完成，其余宿主需要手动跑对应命令）：
 
 1. **建存储目录**：`aetherupload:groups` —— 创建 `root_dir`、`_header` 与各分组目录。
-   **不建就一定失败**：内核的 `createGroupSubDir()` 是非递归 `mkdir`，父目录缺失时直接返回 false，而错误会被统一翻译成笼统的 `upload_error`，排查时很难看出是目录问题。
+   **不建就一定失败**：内核的 `createGroupSubDir()` 是非递归 `mkdir`，父目录缺失时直接返回 false，错误会明确报为 `create_subfolder_fail`（“Error: fail to create subfolder”），排查时一眼能看出是目录问题。
 2. **发布文件**：`aetherupload:publish`（Laravel 用 `vendor:publish --tag=aetherupload-*`）—— 把语言文件与前端 `js` 放进宿主可访问的位置。
 
 > 命令名的分隔符跟着各框架的控制台约定：webman / Laravel / ThinkPHP / Symfony / Hyperf / Slim / 原生 PHP 用 `:`，**Yii2 与 Yii3 用 `/`**（`php yii aetherupload/groups`）。下面每家的示例都是可直接复制运行的写法。

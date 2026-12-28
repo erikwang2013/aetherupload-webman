@@ -180,7 +180,7 @@ Der Kern (Chunking, Fortsetzen, Sofort-Upload, Prüfung, Adressierung) ist vom H
 Unabhängig vom Host gibt es nach der Installation des Pakets zwei **Pflichtschritte** (bei webman erledigt sie das Installationsskript automatisch, bei den übrigen Hosts führen Sie den jeweiligen Befehl selbst aus):
 
 1. **Speicherverzeichnisse anlegen**: `aetherupload:groups` – legt `root_dir`, `_header` und die Verzeichnisse der einzelnen Gruppen an.
-   **Ohne diesen Schritt schlägt es zwangsläufig fehl**: `createGroupSubDir()` im Kern ist ein nicht-rekursives `mkdir` und gibt bei fehlendem Elternverzeichnis direkt false zurück; der Fehler wird einheitlich zum pauschalen `upload_error` übersetzt, sodass bei der Fehlersuche kaum erkennbar ist, dass es am Verzeichnis liegt.
+   **Ohne diesen Schritt schlägt es zwangsläufig fehl**: `createGroupSubDir()` im Kern ist ein nicht-rekursives `mkdir` und gibt bei fehlendem Elternverzeichnis direkt false zurück; der Fehler wird klar als `create_subfolder_fail` („Error: fail to create subfolder“) gemeldet, sodass das fehlende Verzeichnis sofort auffällt.
 2. **Dateien veröffentlichen**: `aetherupload:publish` (unter Laravel `vendor:publish --tag=aetherupload-*`) – legt Sprachdateien und das Frontend-`js` an eine für den Host erreichbare Stelle.
 
 > Das Trennzeichen der Befehlsnamen folgt der Konsolenkonvention des jeweiligen Frameworks: webman / Laravel / ThinkPHP / Symfony / Hyperf / Slim / natives PHP verwenden `:`, **Yii2 und Yii3 verwenden `/`** (`php yii aetherupload/groups`). Die Beispiele unten sind jeweils direkt kopierbar.

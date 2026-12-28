@@ -180,7 +180,7 @@ aetherupload-webman/
 어떤 호스트든 패키지를 설치한 뒤 **반드시** 해야 하는 작업이 두 가지 있습니다(webman은 설치 스크립트가 자동으로 처리하고, 나머지 호스트는 해당 명령을 직접 실행해야 합니다).
 
 1. **스토리지 디렉터리 생성**: `aetherupload:groups` —— `root_dir`, `_header`와 각 그룹 디렉터리를 만듭니다.
-   **만들지 않으면 반드시 실패합니다**: 커널의 `createGroupSubDir()`는 재귀가 아닌 `mkdir`이라 부모 디렉터리가 없으면 바로 false를 반환하는데, 그 오류가 포괄적인 `upload_error`로 번역되어 버려서 문제를 추적할 때 디렉터리 문제라는 것을 알아내기 어렵습니다.
+   **만들지 않으면 반드시 실패합니다**: 커널의 `createGroupSubDir()`는 재귀가 아닌 `mkdir`이라 부모 디렉터리가 없으면 바로 false를 반환하지만, 오류가 `create_subfolder_fail`("Error: fail to create subfolder")로 명확히 보고되어 디렉터리 문제라는 것을 바로 알 수 있습니다.
 2. **파일 배포**: `aetherupload:publish`(Laravel은 `vendor:publish --tag=aetherupload-*`) —— 언어 파일과 프런트엔드 `js`를 호스트가 접근할 수 있는 위치에 넣습니다.
 
 > 명령 이름의 구분자는 각 프레임워크의 콘솔 관례를 따릅니다. webman / Laravel / ThinkPHP / Symfony / Hyperf / Slim / 네이티브 PHP는 `:`를 쓰고, **Yii2와 Yii3는 `/`**를 씁니다(`php yii aetherupload/groups`). 아래 각 프레임워크의 예시는 그대로 복사해서 실행할 수 있는 형태입니다.

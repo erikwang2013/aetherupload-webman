@@ -180,7 +180,7 @@ core (chunk, resume, instant upload, verification, addressing) host framework �
 किसी भी host में package install करने के बाद दो काम **अनिवार्य** हैं (webman में install script इन्हें अपने आप कर देता है, बाक़ी hosts में संबंधित command ख़ुद चलानी पड़ती है):
 
 1. **storage directories बनाएँ**: `aetherupload:groups` —— यह `root_dir`, `_header` और हर group का directory बनाता है।
-   **इन्हें बनाए बिना काम नहीं चलेगा**: core का `createGroupSubDir()` non-recursive `mkdir` है; parent directory न होने पर यह सीधे false लौटाता है, और error आगे जाकर एक सामान्य `upload_error` में बदल जाता है —— debug करते समय यह पहचानना मुश्किल होता है कि दिक़्क़त directory की है।
+   **इन्हें बनाए बिना काम नहीं चलेगा**: core का `createGroupSubDir()` non-recursive `mkdir` है; parent directory न होने पर यह सीधे false लौटाता है, और error साफ़ तौर पर `create_subfolder_fail` ("Error: fail to create subfolder") के रूप में आता है —— debug करते समय directory की दिक़्क़त तुरंत पहचान में आ जाती है।
 2. **files publish करें**: `aetherupload:publish` (Laravel में `vendor:publish --tag=aetherupload-*`) —— language files और frontend `js` को host से access होने वाली जगह पर रखता है।
 
 > command नाम का separator हर framework के console convention के अनुसार है: webman / Laravel / ThinkPHP / Symfony / Hyperf / Slim / native PHP में `:`, और **Yii2 तथा Yii3 में `/`** (`php yii aetherupload/groups`)। नीचे हर framework का उदाहरण सीधे copy करके चलाया जा सकता है।
