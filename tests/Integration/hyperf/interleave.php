@@ -78,7 +78,7 @@ $aAppliedOk = false;
                 'resource_maxsize' => ConfigMapper::get('resource_maxsize'),
                 'probe'            => Runtime::contextStore()->get(PROBE_KEY),
                 'locale'           => Runtime::context()->locale,
-                'ctx'              => spl_object_hash(Runtime::context()),
+                'ctx'              => spl_object_id(Runtime::context()),
             ];
             $trace[] = 'A:read';
         } catch ( Throwable $e ) {
@@ -115,7 +115,7 @@ $aAppliedOk = false;
                 'resource_maxsize' => ConfigMapper::get('resource_maxsize'),
                 'probe'            => Runtime::contextStore()->get(PROBE_KEY),
                 'locale'           => Runtime::context()->locale,
-                'ctx'              => spl_object_hash(Runtime::context()),
+                'ctx'              => spl_object_id(Runtime::context()),
             ];
             $trace[] = 'B:read';
         } catch ( Throwable $e ) {

@@ -12,7 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: [8.0, 8.1, 8.2, 8.3, 8.4]
+        # 覆盖 PHP 8.0–8.6；8.0 解析到 PHPUnit 9.6，8.1+ 解析到 10.5
+        php: [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6]
 
     steps:
       - name: Checkout
@@ -176,7 +177,7 @@ jobs:
 
   # webman 之外的宿主：各自一条 job，装真框架（原生 PHP 那条不用装）、真跑完整上传链路。
   # 骨架搭建全部交给各自的 ci.sh（该脚本本地与 CI 共用同一条路），job 只负责环境与缓存。
-  # 用 PHP 8.2：六个框架的当前版本都要求 >= 8.1；内核自身的 8.0 兼容性由上面的矩阵 job 覆盖。
+  # 用 PHP 8.2：六个框架的当前版本都要求 >= 8.1；内核自身的 8.0–8.6 兼容性由上面的矩阵 job 覆盖。
   #
   # 注意：各 harness 会清自己的 aetherupload:* 键，因此**各自用专属 redis 库**
   # （webman 7 / laravel 4 / thinkphp 5 / slim 6 / symfony 8 / yii 9 / native 10 / yii3 11）；

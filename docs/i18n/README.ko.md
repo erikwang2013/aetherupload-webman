@@ -71,7 +71,7 @@ aetherupload-webman/
 ├── translations/{zh,en}/         다국어(호스트의 translations 경로 아래 aetherupload/로 배포됩니다)
 ├── views/example.blade.php       예제 페이지 소스, 연동할 때 그대로 참고할 수 있습니다
 ├── tests/
-│   ├── *.php                     PHPUnit 단위 케이스(호스트는 대역을 사용, PHP 8.0–8.4, PHPUnit 9.6과 10.5 두 버전)
+│   ├── *.php                     PHPUnit 단위 케이스(호스트는 대역을 사용, PHP 8.0–8.6, PHPUnit 9.6과 10.5 두 버전)
 │   └── Integration/<fw>/         엔드투엔드 스위트, 프레임워크마다 한 벌: 프레임워크를 실제로 설치하고 업로드 경로를 실제로 실행합니다(webman은 phpunit.xml로 실제 서비스를 띄우고, phpunit-s3.xml의 S3 모드 스위트도 별도로 있으며, 나머지 여덟은 각자의 ci.sh)
 └── composer.json
 ```
