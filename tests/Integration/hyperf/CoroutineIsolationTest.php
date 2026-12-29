@@ -181,7 +181,6 @@ class CoroutineIsolationTest extends TestCase
             $body = (string)curl_multi_getcontent($ch);
             $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
             curl_multi_remove_handle($multi, $ch);
-            curl_close($ch);
 
             $this->assertVerdict(
                 ['status' => $code, 'body' => $body],
@@ -201,7 +200,6 @@ class CoroutineIsolationTest extends TestCase
         $ch = self::preprocessHandle($group, $size, $tag);
         $body = (string)curl_exec($ch);
         $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        curl_close($ch);
 
         return ['status' => $status, 'body' => $body];
     }
