@@ -71,7 +71,7 @@ aetherupload-webman/
 ├── translations/{zh,en}/         تعدد اللغات (يُنشر إلى مسار translations في المضيف ضمن aetherupload/)
 ├── views/example.blade.php       مصدر صفحة المثال، يمكن الرجوع إليه مباشرةً عند الدمج
 ├── tests/
-│   ├── *.php                     حالات اختبار الوحدة بـ PHPUnit (المضيف ببدائل، PHP 8.0–8.4، بإصداري PHPUnit 9.6 و 10.5)
+│   ├── *.php                     حالات اختبار الوحدة بـ PHPUnit (المضيف ببدائل، PHP 8.0–8.6، بإصداري PHPUnit 9.6 و 10.5)
 │   └── Integration/<fw>/         أطقم end-to-end، واحدة لكل إطار: تثبيت حقيقي للإطار وتشغيل حقيقي لمسار الرفع (webman يشغّل خدمة حقيقية عبر phpunit.xml، وله كذلك طقم وضع S3 في phpunit-s3.xml، والثمانية الأخرى عبر ci.sh الخاص بكل منها)
 └── composer.json
 ```

@@ -26,11 +26,11 @@
 ```bash
 vendor/bin/phpunit --no-coverage
 
-# 需要验证其它 PHP 版本（8.0/8.4 等）时才用 Docker：
+# 需要验证其它 PHP 版本（8.0–8.6 等）时才用 Docker：
 docker run --rm -v $PWD:/app -w /app php:8.3-cli-alpine php vendor/bin/phpunit --no-coverage
 ```
 
-PHPUnit 10.5（PHP 8.1+；PHP 8.0 上 composer 会解析到 9.6，CI 矩阵同此），配置见
+PHPUnit 10.5（PHP 8.1+，含 8.5/8.6；PHP 8.0 上 composer 会解析到 9.6，CI 矩阵覆盖 8.0–8.6 同此），配置见
 `phpunit.xml.dist`。测试文件放 `tests/` 根目录，类名 `*Test`，
 命名空间 `AetherUpload\Tests`，继承 `PHPUnit\Framework\TestCase`。
 

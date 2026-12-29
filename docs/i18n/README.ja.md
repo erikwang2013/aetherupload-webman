@@ -71,7 +71,7 @@ aetherupload-webman/
 ├── translations/{zh,en}/         多言語（ホストの translations 配下の aetherupload/ へパブリッシュ）
 ├── views/example.blade.php       サンプルページのソース。導入時にはこれをそのまま参考にできる
 ├── tests/
-│   ├── *.php                     PHPUnit のユニットケース（ホストはスタブ。PHP 8.0–8.4、PHPUnit 9.6 と 10.5 の 2 バージョン）
+│   ├── *.php                     PHPUnit のユニットケース（ホストはスタブ。PHP 8.0–8.6、PHPUnit 9.6 と 10.5 の 2 バージョン）
 │   └── Integration/<fw>/         フレームワークごとの E2E スイート：実際にフレームワークを導入し、アップロード経路を実際に通す（webman は phpunit.xml で実サーバーを起動し、phpunit-s3.xml の S3 モードスイートも別途あり、残り 8 つは各 ci.sh を使う）
 └── composer.json
 ```

@@ -71,7 +71,7 @@ aetherupload-webman/
 ├── translations/{zh,en}/         Mehrsprachigkeit (wird in den translations-Pfad des Hosts unter aetherupload/ veröffentlicht)
 ├── views/example.blade.php       Quellcode der Beispielseite, kann bei der Integration direkt als Vorlage dienen
 ├── tests/
-│   ├── *.php                     PHPUnit-Unit-Tests (Host durch Attrappen ersetzt, PHP 8.0–8.4, PHPUnit in den Versionen 9.6 und 10.5)
+│   ├── *.php                     PHPUnit-Unit-Tests (Host durch Attrappen ersetzt, PHP 8.0–8.6, PHPUnit in den Versionen 9.6 und 10.5)
 │   └── Integration/<fw>/         End-to-End-Suiten, eine pro Framework: echtes Framework installiert, echte Upload-Kette durchlaufen (webman startet über phpunit.xml einen echten Dienst und hat zusätzlich eine S3-Modus-Suite über phpunit-s3.xml; die übrigen acht nutzen ihr jeweiliges ci.sh)
 └── composer.json
 ```

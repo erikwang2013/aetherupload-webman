@@ -71,7 +71,7 @@ aetherupload-webman/
 ├── translations/{zh,en}/         multibahasa (dipublikasikan ke path translations host di bawah aetherupload/)
 ├── views/example.blade.php       kode sumber halaman contoh, dapat langsung dijadikan acuan saat integrasi
 ├── tests/
-│   ├── *.php                     kasus uji unit PHPUnit (host memakai test double, PHP 8.0–8.4, dua versi PHPUnit: 9.6 dan 10.5)
+│   ├── *.php                     kasus uji unit PHPUnit (host memakai test double, PHP 8.0–8.6, dua versi PHPUnit: 9.6 dan 10.5)
 │   └── Integration/<fw>/         rangkaian end-to-end, satu set per framework: benar-benar memasang framework dan menjalankan jalur unggah sungguhan (webman menjalankan layanan sungguhan lewat phpunit.xml, plus rangkaian mode S3 phpunit-s3.xml; delapan lainnya lewat ci.sh masing-masing)
 └── composer.json
 ```

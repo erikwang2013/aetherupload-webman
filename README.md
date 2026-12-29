@@ -75,7 +75,7 @@ aetherupload-webman/
 ├── translations/{zh,en}/         多语言（发布到宿主的 translations 路径下 aetherupload/）
 ├── views/example.blade.php       示例页源码，接入时可直接参考
 ├── tests/
-│   ├── *.php                     PHPUnit 单元用例（宿主用替身，PHP 8.0–8.4，PHPUnit 9.6 与 10.5 双版本）
+│   ├── *.php                     PHPUnit 单元用例（宿主用替身，PHP 8.0–8.6，PHPUnit 9.6 与 10.5 双版本）
 │   └── Integration/<fw>/         端到端套件，每个框架一套：真装框架、真跑上传链路（webman 走 phpunit.xml 起真服务、另有 phpunit-s3.xml 的 S3 模式套件，其余八个走各自的 ci.sh）
 └── composer.json
 ```

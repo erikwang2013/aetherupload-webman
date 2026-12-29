@@ -2,7 +2,7 @@
 
 **日期**: 2026-09-25
 
-> **2026-12-29 当前基线**：单元套件 **322 tests / 1050 assertions**（本机 PHP 8.5 + PHPUnit 10.5，0 失败 / 0 错误；较上一基线 309/992 增加 13 条用例 / 58 条断言，覆盖卸载保留宿主 `app/command`、并发重试分块由 header 锁串行化（两进程竞态用例）、最后一块完成后的幂等重试与收尾存储失败保留进度、秒传索引写失败不拖垮上传、MIME 多扩展名白名单复核、header 锁读写、过期临时文件清理覆盖已移除分组目录）；原生 PHP E2E 8 项通过（1 项因未启 Redis 跳过）；webman E2E 沿用上一基线 5/5，本轮未重跑。本文其余数字（237/660、覆盖率 81.68%）是 2026-09-25 的历史快照，覆盖率未重跑。
+> **2026-12-29 当前基线**：单元套件 **322 tests / 1050 assertions**（PHP 8.5.6 本机与 PHP 8.6.1 Docker + PHPUnit 10.5，均 0 失败 / 0 错误 / 0 弃用提示；较上一基线 309/992 增加 13 条用例 / 58 条断言，覆盖卸载保留宿主 `app/command`、并发重试分块由 header 锁串行化（两进程竞态用例）、最后一块完成后的幂等重试与收尾存储失败保留进度、秒传索引写失败不拖垮上传、MIME 多扩展名白名单复核、header 锁读写、过期临时文件清理覆盖已移除分组目录）；PHP 8.5/8.6 逐文件 `php -l` 通过；ThinkPHP 端到端 6 tests / 60 assertions 通过，干净 `topthink/think` 8.1.4 应用 `php think service:discover` 退出码 0、服务类可加载、四条命令注册正常；CI `phpunit` 矩阵扩至 PHP 8.0–8.6 七版；原生 PHP E2E 8 项通过（1 项因未启 Redis 跳过）；webman E2E 沿用上一基线 5/5，本轮未重跑。本文其余数字（237/660、覆盖率 81.68%）是 2026-09-25 的历史快照，覆盖率未重跑。
 
 **运行环境**: PHP 8.0 / 8.3 / 8.4（php:*-cli-alpine, Docker）· PHPUnit 9.6（PHP 8.0 上 composer 解析到的版本）与 10.5（8.1+）· pcov 1.0.12 覆盖率驱动
 **测试命令**:
@@ -38,7 +38,7 @@ docker run --rm -v $PWD:/app -w /app php:8.3-cli-alpine sh -c '
 | 警告 | 0 |
 
 实测两端的 PHP 版本（**PHP 8.0 与 8.4 各跑一遍全绿**，PHP 8.0 用 PHPUnit 9.6、8.4 用 10.5）；
-CI 的 `phpunit` job 跑 8.0 / 8.1 / 8.2 / 8.3 / 8.4 五版矩阵，外加 `php -l` 逐文件语法检查。
+CI 的 `phpunit` job 跑 8.0 / 8.1 / 8.2 / 8.3 / 8.4 / 8.5 / 8.6 七版矩阵，外加 `php -l` 逐文件语法检查。
 
 ## 代码覆盖率
 
@@ -277,8 +277,8 @@ PHP 8.1/8.2/8.3 由 CI 矩阵覆盖；CI 的 MinIO 步骤本机无法执行（�
   （2026-12-29 修复：此前仅拿原始键名比对已翻译的消息，导致已知错误全部塌缩为 `upload_error`。）
 - S3 对象的 `aetherupload:build` 索引重建与清理仍为本地语义；S3 对象生命周期建议用桶策略；
   `nosniff` 只加在 302 响应（对象响应头由 S3 服务端决定）。
-- `tests/Integration/hyperf/*` 仍有 3 处 `curl_close()`（非本特性 diff；CI 跑 PHP 8.2 不受影响；
-  PHP 8.5 本机跑该套件会踩同一 deprecation）。
+- `tests/Integration/hyperf/*` 的 `curl_close()` 与 `interleave.php` 的 `spl_object_hash()` 已于
+  2026-12-29 清理（删除无操作调用 / 改用 `spl_object_id()`），PHP 8.5/8.6 弃用清零。
 - `access_key` < 8 字符时裸串擦除层不启用（代码注释已写明；真实 AWS key 20 字符、MinIO 默认 10）。
 
 ## 产物
