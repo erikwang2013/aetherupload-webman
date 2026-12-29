@@ -106,7 +106,7 @@ O caminho principal tem só quatro passos: **pré-processamento → chunks (em l
 Dois desvios merecem explicação à parte:
 
 - **Acerto do upload instantâneo**: na fase de pré-processamento, se já existe um arquivo final com o mesmo md5, o caminho dele é devolvido na hora, sem enviar um único chunk.
-- **Interrupção e recuperação**: reenviar o mesmo número de sequência é ignorado de forma idempotente; um salto de sequência ou um chunk truncado apenas devolve erro, e **não limpa** o `.part` nem o header — por isso, em rede ruim, o cliente pode tentar de novo até completar o pedaço que falta. Só dois casos realmente limpam: quando a verificação do último chunk não passa (descarta tudo) e quando, depois que a página é fechada, o cron roda `aetherupload:clean` para recuperar por mtime.
+- **Interrupção e recuperação**: reenviar o mesmo número de sequência é ignorado de forma idempotente; um salto de sequência ou um chunk truncado apenas devolve erro, e **não limpa** o `.part` nem o header — por isso, em rede ruim, o cliente pode tentar de novo até completar o pedaço que falta. Só dois casos realmente limpam: quando a verificação do último chunk não passa (descarta tudo) e quando, depois que a página é fechada, o cron roda `aetherupload:clean` para recuperar por mtime. Além disso, se o último bloco já terminou mas a resposta se perdeu, reenviar o mesmo bloco devolve o mesmo `savedPath` de forma idempotente; em falhas de armazenamento / E-S na finalização, o `.part` e o header são mantidos para que o último bloco possa ser apenas reenviado. Reenvios concorrentes do mesmo bloco são serializados por um lock no header e só são anexados uma vez.
 
 # Armazenamento de objetos opcional (compatível com S3)
 
@@ -522,3 +522,5 @@ Rode os comandos abaixo:
 Antes do upload, o AetherUpload filtra a extensão do arquivo com uma lista de permissões mais uma lista de bloqueios, e depois do upload confere o Mime-Type do arquivo. A lista de permissões limita diretamente as extensões que podem ser salvas, e a lista de bloqueios barra por padrão as extensões executáveis mais comuns, impedindo o envio de arquivos maliciosos; por segurança, a lista de permissões não deve ficar vazia.  
 
 Apesar de todo esse trabalho, upload de arquivo malicioso é algo que sempre escapa; recomenda-se configurar corretamente as permissões do diretório de upload, garantindo que os programas envolvidos não tenham permissão de execução sobre os arquivos de recurso.
+
+**As rotas padrão ficam abertas a requisições anônimas**: `middleware_*` vem vazio por padrão, e cada chamada a `preprocess` cria um arquivo temporário e um header sem cota. Em implantações públicas, é preciso adicionar middleware de autenticação (sessão / verificação de assinatura etc.) às quatro rotas e limitar a taxa de `/aetherupload/preprocess` e `/aetherupload/uploading` no gateway ou no nginx; caso contrário, requisições anônimas podem esgotar o disco / inodes ou saturar a banda de upload.

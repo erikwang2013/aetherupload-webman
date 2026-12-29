@@ -104,7 +104,7 @@ aetherupload-webman/
 दो bypass paths अलग से समझाने योग्य हैं:
 
 - **instant upload hit**: preprocessing चरण में पता चलता है कि वही md5 पहले से मौजूद है, तो सीधे उसका path लौटा दिया जाता है और एक भी chunk upload नहीं करना पड़ता।
-- **रुकावट और recovery**: वही sequence number दोबारा भेजने पर वह idempotent तरीके से छोड़ दिया जाता है; sequence में उछाल आने या chunk के कटे होने पर सिर्फ़ error लौटता है, `.part` और header **साफ़ नहीं** किए जाते —— इसलिए कमज़ोर network पर client तब तक retry करता रह सकता है जब तक छूटा हुआ chunk न भर जाए। सफ़ाई सिर्फ़ दो हालातों में होती है —— अंतिम chunk का verification fail होने पर (पूरी file छोड़ दी जाती है), और page बंद होने के बाद cron से `aetherupload:clean` चलाकर mtime के अनुसार files हटाने पर।
+- **रुकावट और recovery**: वही sequence number दोबारा भेजने पर वह idempotent तरीके से छोड़ दिया जाता है; sequence में उछाल आने या chunk के कटे होने पर सिर्फ़ error लौटता है, `.part` और header **साफ़ नहीं** किए जाते —— इसलिए कमज़ोर network पर client तब तक retry करता रह सकता है जब तक छूटा हुआ chunk न भर जाए। सफ़ाई सिर्फ़ दो हालातों में होती है —— अंतिम chunk का verification fail होने पर (पूरी file छोड़ दी जाती है), और page बंद होने के बाद cron से `aetherupload:clean` चलाकर mtime के अनुसार files हटाने पर। इसके अलावा, अगर अंतिम chunk पूरा हो चुका है पर response खो गया, तो वही chunk दोबारा भेजने पर वही `savedPath` idempotently लौटता है; finalize के दौरान storage / IO विफलता पर `.part` और header बने रहते हैं ताकि अंतिम chunk सीधे फिर से try किया जा सके। एक ही chunk की समवर्ती resend header lock से क्रमबद्ध होती है और केवल एक बार append होती है।
 
 # वैकल्पिक object storage (S3-compatible)
 
@@ -518,3 +518,5 @@ Linux के tmpfs file system की मदद से upload होने व�
 AetherUpload upload से पहले whitelist + blacklist के रूप में file extension filter करता है, और upload के बाद file का Mime-Type जाँचता है। whitelist सीधे सहेजी जाने वाली file extensions को सीमित करता है, और blacklist डिफ़ॉल्ट रूप से आम executable file extensions को रोक देता है, ताकि दुर्भावनापूर्ण files upload न हों; सुरक्षा के लिहाज़ से whitelist की जगह ख़ाली नहीं छोड़नी चाहिए।  
 
 इतनी सुरक्षा के बाद भी दुर्भावनापूर्ण file upload पूरी तरह रोकना संभव नहीं है; सलाह है कि upload directory की permissions ठीक से set करें और सुनिश्चित करें कि संबंधित programs को resource files पर execute करने की permission न हो।
+
+**डिफ़ॉल्ट routes अनाम requests के लिए खुले हैं**: `middleware_*` डिफ़ॉल्ट रूप से खाली हैं, और हर `preprocess` कॉल एक अस्थायी फ़ाइल व header बनाता है, जिसकी कोई संख्या-सीमा नहीं है। सार्वजनिक deployment में चारों routes पर auth middleware (लॉगिन / signature जाँच आदि) लगाना और gateway या nginx स्तर पर `/aetherupload/preprocess` व `/aetherupload/uploading` पर rate limit लगाना अनिवार्य है; वरना अनाम requests disk / inode ख़त्म कर सकते हैं या upload bandwidth भर सकते हैं।
