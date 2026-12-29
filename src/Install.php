@@ -132,6 +132,17 @@ class Install
     public static function uninstallByRelation()
     {
         foreach (static::$pathRelation as $source => $dest) {
+            // app/command 是宿主的共享目录（用户自己的命令也放这里）：只删本插件复制进去的文件，不删目录
+            if ( $source === '../commands' ) {
+                foreach ( glob(__DIR__ . '/' . $source . '/*.php') ?: [] as $file ) {
+                    $target = Runtime::basePath() . '/' . $dest . '/' . basename($file);
+                    if ( is_file($target) ) {
+                        @unlink($target);
+                    }
+                }
+                continue;
+            }
+
             /*if (is_link(Runtime::basePath()."/$dest")) {
                 unlink(Runtime::basePath()."/$dest");
             }*/

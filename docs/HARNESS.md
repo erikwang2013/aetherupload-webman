@@ -107,3 +107,8 @@ PHPUnit 10.5（PHP 8.1+；PHP 8.0 上 composer 会解析到 9.6，CI 矩阵同�
 - 文件大小/`file_exists` 受 PHP stat 缓存影响：`fopen('ab')`+`fwrite` 或 `stream_copy_to_stream`
   之后同一进程内 `filesize()` 可能返回旧值。需要验证"读到真实大小"的场景，在写入前后显式
   `clearstatcache(true, $path)` 来构造缓存已被预热的确定性前置条件
+- 并发竞态用例（`tests/UploadConcurrencyTest.php`）用 `proc_open` 起两个 PHP 子进程 + 就绪/放行屏障复现
+  「同一分块并发到达」，需允许 `proc_open`，单次约 2 秒。并发/竞态类修复要按同一执行模型留红转绿证据，
+  不要用串行调用冒充并发
+- 分块写入的「读 chunkIndex → 校验 → 追加 → 写 chunkIndex → 收尾」由 `Header::lock()/unlock()` 串行化；
+  测试里直接持锁时必须在 `finally` 中释放，锁文件缺失抛 `read_header_fail`

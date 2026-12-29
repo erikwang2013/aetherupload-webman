@@ -380,9 +380,12 @@ var AetherUpload = {
 
                     _this.emitState('retry');
 
-                    _this.sleep(5000);
+                    // 延迟重试：不能用同步忙等，否则主线程冻结 5 秒（进度条、点击、动画全部卡住）
+                    setTimeout(function () {
 
-                    _this.uploadChunk();
+                        _this.uploadChunk();
+
+                    }, 5000);
 
                 } else {
 
@@ -395,19 +398,6 @@ var AetherUpload = {
 
         });
 
-    },
-
-    sleep: function (milliSecond) {
-
-        var wakeUpTime = new Date().getTime() + milliSecond;
-
-        while (true) {
-
-            if (new Date().getTime() > wakeUpTime) {
-
-                return;
-            }
-        }
     },
 
     success: function (callback) {

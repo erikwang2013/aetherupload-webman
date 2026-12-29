@@ -50,23 +50,22 @@ class CleanUpDirectoryRunner
 
             $write(count($invalidHeaders) . ' invalid headers have been deleted.');
 
-            $groupDirs = array_map(function ($v) {
-                return $v['group_dir'];
-            }, Runtime::config()->get('groups'));
+            $groupDirs = $this->getDirs($rootDir);
 
             foreach ( $groupDirs as $groupDir ) {
-                $subDirNames = $this->getDirs($rootDir . DIRECTORY_SEPARATOR . $groupDir);
+                // _header 里放的是断点文件，不在这里按 .part 扫
+                if ( basename($groupDir) === '_header' ) {
+                    continue;
+                }
 
-                foreach ( $subDirNames as $subDirName ) {
-                    $files = $this->getFiles($subDirName);
-
-                    foreach ( $files as $file ) {
+                foreach ( $this->getDirs($groupDir) as $subDir ) {
+                    foreach ( $this->getFiles($subDir) as $file ) {
 
                         if ( pathinfo($file, PATHINFO_EXTENSION) !== 'part' ) {
                             continue;
                         }
 
-                        // 同上：按真实修改时间判断，避免误删正在上传的分块文件
+                        // 按真实修改时间判断，避免误删正在上传的分块文件
                         if ( filemtime($file) < $dueTime ) {
                             $invalidFiles[] = $file;
                         }

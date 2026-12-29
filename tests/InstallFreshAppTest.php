@@ -62,7 +62,8 @@ class InstallFreshAppTest extends TestCase
         $base = TestState::$basePath;
         $this->assertDirectoryDoesNotExist($base . '/config/plugin/erikwang2013/aetherupload-webman');
         $this->assertDirectoryDoesNotExist($base . '/public/vendor/aetherupload/js');
-        $this->assertDirectoryDoesNotExist($base . '/app/command');
+        $this->assertDirectoryExists($base . '/app/command', '宿主共享目录 app/command 必须保留');
+        $this->assertFileDoesNotExist($base . '/app/command/AetherUploadListGroups.php');
         $this->assertDirectoryDoesNotExist($base . '/resource/translations/aetherupload');
     }
 

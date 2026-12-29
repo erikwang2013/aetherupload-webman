@@ -104,7 +104,7 @@ Jalur utama hanya punya empat langkah: **preprocess → chunk (berulang) → ver
 Dua jalur samping perlu dijelaskan tersendiri:
 
 - **Unggah instan terpenuhi**: pada tahap prapemrosesan ditemukan berkas hasil dengan md5 yang sama, jalurnya langsung dikembalikan, dan tidak ada satu chunk pun yang perlu dikirim.
-- **Terputus dan pemulihan**: pengiriman ulang nomor yang sama dilewati secara idempoten; nomor yang melompat atau chunk yang terpotong hanya mengembalikan galat, **tanpa membersihkan** `.part` dan header, sehingga klien di jaringan lemah dapat terus mencoba ulang sampai chunk yang hilang terpenuhi. Yang benar-benar membersihkan hanya dua situasi — verifikasi chunk terakhir tidak lolos (seluruhnya dibuang), dan pembersihan oleh `aetherupload:clean` yang dijalankan cron berdasarkan mtime setelah halaman ditutup.
+- **Terputus dan pemulihan**: pengiriman ulang nomor yang sama dilewati secara idempoten; nomor yang melompat atau chunk yang terpotong hanya mengembalikan galat, **tanpa membersihkan** `.part` dan header, sehingga klien di jaringan lemah dapat terus mencoba ulang sampai chunk yang hilang terpenuhi. Yang benar-benar membersihkan hanya dua situasi — verifikasi chunk terakhir tidak lolos (seluruhnya dibuang), dan pembersihan oleh `aetherupload:clean` yang dijalankan cron berdasarkan mtime setelah halaman ditutup. Selain itu, jika chunk terakhir sudah selesai tetapi responsnya hilang, mengirim ulang chunk yang sama mengembalikan `savedPath` yang sama secara idempoten; kegagalan penyimpanan / IO saat finalisasi menyimpan `.part` dan header sehingga chunk terakhir bisa langsung dicoba lagi. Pengiriman ulang bersamaan untuk chunk yang sama diserialkan dengan kunci header dan hanya ditambahkan sekali.
 
 # Penyimpanan objek opsional (kompatibel S3)
 
@@ -522,3 +522,5 @@ Jalankan perintah berikut:
 AetherUpload menyaring ekstensi berkas sebelum unggah dengan bentuk daftar putih + daftar hitam, lalu memeriksa Mime-Type berkas setelah unggah. Daftar putih secara langsung membatasi ekstensi berkas yang disimpan, sedangkan daftar hitam secara bawaan memblokir ekstensi berkas eksekutabel yang umum, guna mencegah unggahan berkas berbahaya; demi keamanan, kolom daftar putih sebaiknya tidak dibiarkan kosong.  
 
 Meskipun banyak langkah keamanan telah dilakukan, unggahan berkas berbahaya tetap sulit dicegah sepenuhnya; disarankan menyetel izin direktori unggahan dengan benar dan memastikan program terkait tidak memiliki izin eksekusi atas berkas sumber daya.
+
+**Rute bawaan terbuka untuk permintaan anonim**: `middleware_*` kosong secara bawaan, dan setiap panggilan `preprocess` membuat berkas sementara dan header tanpa kuota. Deployment publik wajib memasang middleware autentikasi (sesi / verifikasi tanda tangan, dll.) pada keempat rute dan membatasi laju `/aetherupload/preprocess` dan `/aetherupload/uploading` di gateway atau nginx; jika tidak, permintaan anonim dapat menghabiskan disk / inode atau memenuhi bandwidth unggah.

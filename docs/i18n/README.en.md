@@ -104,7 +104,7 @@ The main path has only four steps: **preprocess → chunk (loop) → final-chunk
 Two side paths deserve a separate explanation:
 
 - **Instant-upload hit**: preprocess finds that a finished file with the same md5 already exists. Its path is returned straight away, and not a single chunk is transferred.
-- **Interruption and recovery**: resending the same chunk index is skipped idempotently. A jump in the index sequence or a truncated chunk only returns an error; it **does not clean up** the `.part` file or the header, so on a flaky network the client can keep retrying until the missing chunk is filled in. Only two things really clean up — a failed final-chunk validation (the whole file is discarded), and `aetherupload:clean`, run by cron after the page is closed, reclaiming files by mtime.
+- **Interruption and recovery**: resending the same chunk index is skipped idempotently. A jump in the index sequence or a truncated chunk only returns an error; it **does not clean up** the `.part` file or the header, so on a flaky network the client can keep retrying until the missing chunk is filled in. Only two things really clean up — a failed final-chunk validation (the whole file is discarded), and `aetherupload:clean`, run by cron after the page is closed, reclaiming files by mtime. Also, when the final chunk has finished but its response is lost, resending the same chunk returns the same `savedPath` idempotently; storage/IO failures during finalization keep the `.part` file and header so the final chunk can simply be retried; concurrent resends of the same chunk are serialized by a header lock and append only once.
 
 # Optional object storage (S3-compatible)
 
@@ -520,3 +520,5 @@ Run these commands:
 Before upload, AetherUpload filters file extensions with a whitelist plus a blacklist; after upload, it checks the Mime-Type. The whitelist directly constrains the extension the file is saved with, and the blacklist blocks common executable extensions by default to stop malicious uploads. For safety, never leave the whitelist empty.  
 
 All these safeguards help, but malicious uploads can never be fully prevented. Set the upload directory permissions correctly, and make sure the relevant programs have no execute permission on the resource files.
+
+**The default routes are open to anonymous requests**: `middleware_*` defaults to empty, and each `preprocess` call creates a temporary file and header with no quota. Public deployments must add auth middleware (session / signature checks, etc.) to the four routes and rate-limit `/aetherupload/preprocess` and `/aetherupload/uploading` at the gateway or nginx; otherwise anonymous requests can exhaust disk / inodes or saturate upload bandwidth.

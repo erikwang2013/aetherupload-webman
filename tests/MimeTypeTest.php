@@ -78,6 +78,18 @@ class MimeTypeTest extends TestCase
         $this->assertSame('apk', MimeType::search('application/vnd.android.package-archive'));
     }
 
+    public function testSearchAllReturnsEveryExtensionMappedToMime(): void
+    {
+        $this->assertSame(['jpg', 'jpeg'], MimeType::searchAll('image/jpeg'));
+        $this->assertSame([], MimeType::searchAll('application/definitely-unknown'));
+    }
+
+    public function testSearchAllMergesExtraMimeTypesFromConfig(): void
+    {
+        ConfigMapper::set('extra_mime_types', ['apk' => 'application/vnd.android.package-archive']);
+        $this->assertSame(['apk'], MimeType::searchAll('application/vnd.android.package-archive'));
+    }
+
     public function testSearchPrefersBuiltInKeyOverExtraMimeType(): void
     {
         ConfigMapper::set('extra_mime_types', ['jpeg' => 'image/jpeg']);

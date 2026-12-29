@@ -2,42 +2,16 @@
 
 namespace AetherUpload\Adapter\Native;
 
+use AetherUpload\Kernel\Event as KernelEvent;
+
 /**
- * 上传生命周期事件对象。
+ * 上传生命周期事件对象（原生 PHP 这一份）。
  *
- * 事件名与载荷都在这里：`$event->name` 形如 'aetherupload.upload_complete'，
- * `$event->payload` 是 PartialResource 或 Resource 实例。监听器签名即 `function (NativeEvent $e)`。
+ * 事件名与载荷的实现、语义在 `AetherUpload\Kernel\Event`；保留本类名是因为监听器的类型声明
+ * 写的是 `AetherUpload\Adapter\Native\NativeEvent`（见 tests/Integration/native/App.php）。
  *
- * 与 webman 侧的区别只有一个：webman 的监听器收的是裸载荷（`function ($resource)`），
- * 这里连事件名一起给 —— 原生 PHP 的监听器常常是几个事件共用一个可调用对象，拿不到名字就没法分辨。
+ * @see KernelEvent
  */
-class NativeEvent
+class NativeEvent extends KernelEvent
 {
-    /** @var string */
-    public $name;
-
-    /** @var mixed */
-    public $payload;
-
-    /**
-     * @param mixed $payload
-     */
-    public function __construct(string $name, $payload)
-    {
-        $this->name = $name;
-        $this->payload = $payload;
-    }
-
-    public function getName(): string
-    {
-        return $this->name;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getPayload()
-    {
-        return $this->payload;
-    }
 }

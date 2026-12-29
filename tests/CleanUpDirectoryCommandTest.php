@@ -116,6 +116,32 @@ class CleanUpDirectoryCommandTest extends TestCase
     }
 
     /**
+     * 分组已从配置里移除/改名后，旧目录里的 .part 仍然必须被清理（不能只扫当前配置里的 group_dir）。
+     */
+    public function testCleanRemovesPartFilesInDirectoriesNoLongerInConfig(): void
+    {
+        if ( ! $this->commandClassLoads() ) {
+            $this->markTestSkipped('命令类在当前 symfony/console 下无法加载，先看 testCommandClassIsLoadableWithInstalledSymfonyConsole');
+        }
+
+        $root = TestState::$basePath . '/' . self::ROOT_DIR;
+        mkdir($root . '/_header', 0777, true);
+        mkdir($root . '/orphan/202609', 0755, true);
+
+        $oldOrphanPart = $root . '/orphan/202609/old.gif.part';
+        $freshOrphanPart = $root . '/orphan/202609/new.gif.part';
+        file_put_contents($oldOrphanPart, 'x');
+        file_put_contents($freshOrphanPart, 'x');
+        touch($oldOrphanPart, time() - 3 * 86400);
+
+        $exitCode = $this->runClean(2);
+
+        $this->assertSame(Command::SUCCESS, $exitCode);
+        $this->assertFileDoesNotExist($oldOrphanPart, '配置里已不存在的分组目录里的过期 .part 也必须清理');
+        $this->assertFileExists($freshOrphanPart, '未过期的 .part 不得被删');
+    }
+
+    /**
      * _header 或已配置分组目录缺失（如未跑 aetherupload:groups）时，清理命令应静默跳过，不得产生 PHP 警告。
      */
     public function testCleanToleratesMissingDirectoriesWithoutWarnings(): void

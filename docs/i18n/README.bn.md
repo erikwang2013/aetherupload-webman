@@ -104,7 +104,7 @@ aetherupload-webman/
 দুটি বাইপাস path আলাদা করে বলার মতো:
 
 - **Instant Upload মিলে যাওয়া**: preprocess পর্যায়ে দেখা যায় একই md5-এর চূড়ান্ত file আগেই আছে, তাই সরাসরি তার path ফেরত দেওয়া হয় — একটি chunk-ও পাঠাতে হয় না।
-- **বিঘ্ন ও পুনরুদ্ধার**: একই নম্বর আবার পাঠালে idempotent-ভাবে বাদ পড়ে; নম্বর লাফিয়ে গেলে বা chunk কাটা পড়লে কেবল error ফেরত আসে, `.part` ও header **মুছে ফেলা হয় না** — তাই দুর্বল network-এ client অনবরত চেষ্টা করে অনুপস্থিত chunk পূরণ করতে পারে। সত্যিকার অর্থে মোছা হয় কেবল দুটি ক্ষেত্রে — শেষ chunk-এর যাচাই ব্যর্থ হলে (পুরোটাই বাতিল হয়), আর page বন্ধ করার পর cron `aetherupload:clean` চালিয়ে mtime অনুযায়ী পুনরুদ্ধার করলে।
+- **বিঘ্ন ও পুনরুদ্ধার**: একই নম্বর আবার পাঠালে idempotent-ভাবে বাদ পড়ে; নম্বর লাফিয়ে গেলে বা chunk কাটা পড়লে কেবল error ফেরত আসে, `.part` ও header **মুছে ফেলা হয় না** — তাই দুর্বল network-এ client অনবরত চেষ্টা করে অনুপস্থিত chunk পূরণ করতে পারে। সত্যিকার অর্থে মোছা হয় কেবল দুটি ক্ষেত্রে — শেষ chunk-এর যাচাই ব্যর্থ হলে (পুরোটাই বাতিল হয়), আর page বন্ধ করার পর cron `aetherupload:clean` চালিয়ে mtime অনুযায়ী পুনরুদ্ধার করলে। এছাড়া, শেষ chunk সম্পূর্ণ হওয়ার পর response হারিয়ে গেলে একই chunk আবার পাঠালে একই `savedPath` idempotently ফেরে; finalize-এর সময় storage / IO ব্যর্থ হলে `.part` ও header রক্ষিত থাকে, তাই শেষ chunk সরাসরি আবার চেষ্টা করা যায়। একই chunk-এর সমান্তরাল resend header lock দিয়ে ক্রমবদ্ধ হয় এবং একবারই append হয়।
 
 # ঐচ্ছিক object storage (S3-compatible)
 
@@ -518,3 +518,5 @@ Linux-এর tmpfs file system ব্যবহার করে upload-এর chu
 AetherUpload upload-এর আগে whitelist + blacklist দিয়ে file-এর extension ছেঁকে নেয়, আর upload-এর পর file-এর Mime-Type যাচাই করে। whitelist সরাসরি সংরক্ষিত file-এর extension সীমিত করে, blacklist ডিফল্টভাবে প্রচলিত executable extension আটকে রাখে — এভাবে ক্ষতিকর file upload ঠেকানো হয়; নিরাপত্তার স্বার্থে whitelist ঘরটি খালি রাখা উচিত নয়।  
 
 নানা নিরাপত্তা ব্যবস্থা নেওয়া হলেও ক্ষতিকর file upload সম্পূর্ণ ঠেকানো অসম্ভব; তাই upload directory-র permission সঠিকভাবে সেট করুন এবং নিশ্চিত করুন যে সংশ্লিষ্ট program-গুলোর resource file-এর উপর execute করার অনুমতি নেই।
+
+**ডিফল্ট route-গুলো বেনামি অনুরোধের জন্য খোলা**: `middleware_*` ডিফল্টে খালি থাকে, আর প্রতিটি `preprocess` কলে একটি অস্থায়ী ফাইল ও header তৈরি হয়—কোনো সংখ্যা-সীমা নেই। পাবলিক ডিপ্লয়মেন্টে চারটি route-এই auth middleware (লগইন / signature যাচাই ইত্যাদি) বসাতে হবে এবং gateway বা nginx স্তরে `/aetherupload/preprocess` ও `/aetherupload/uploading`-এ rate limit দিতে হবে; নাহলে বেনামি অনুরোধে disk / inode শেষ হয়ে যেতে পারে বা upload bandwidth ভরে যেতে পারে।
