@@ -290,6 +290,38 @@ class PartialResourceTest extends TestCase
         $this->assertSame('invalid_resource_type', $e->getMessage());
     }
 
+    /**
+     * image/jpeg 同时对应 jpg 与 jpeg，MimeType::search() 只返回第一个（jpg）。
+     * 白名单只放行 jpeg 时，JPEG 文件必须仍然通过 MIME 复核。
+     */
+    public function testCheckMimeTypePassesWhenOnlyAlternateExtensionIsWhitelisted(): void
+    {
+        ConfigMapper::set('resource_extensions', ['jpeg']);
+
+        $partial = $this->makePartial('jpegcase', 'jpeg');
+        $this->writeRealFile($partial->realPath, $this->jpegContent());
+
+        $this->assertNull($partial->checkMimeType());
+    }
+
+    /** 反向断言：白名单只放行 jpeg 时，GIF 内容仍然必须被拒 */
+    public function testCheckMimeTypeStillRejectsOtherTypeWhenOnlyAlternateExtensionIsWhitelisted(): void
+    {
+        ConfigMapper::set('resource_extensions', ['jpeg']);
+
+        $partial = $this->makePartial('jpegcase', 'jpeg');
+        $this->writeRealFile($partial->realPath, "GIF89a" . str_repeat("\x00", 50));
+
+        $e = $this->withSuppressedWarnings(fn() => $partial->checkMimeType());
+
+        $this->assertSame('invalid_resource_type', $e->getMessage());
+    }
+
+    private function jpegContent(): string
+    {
+        return "\xFF\xD8\xFF\xE0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00" . str_repeat("\x00", 64);
+    }
+
     public function testCalculateHashMatchesMd5File(): void
     {
         $partial = $this->makePartial();

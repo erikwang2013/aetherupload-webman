@@ -104,6 +104,41 @@ class HeaderTest extends TestCase
         (new Header('temp123'))->delete();
     }
 
+    public function testLockedHeaderReadsAndWritesThroughSameHandle(): void
+    {
+        $this->makeHeaderDir();
+        $header = new Header('temp123');
+        $header->write('0');
+
+        $header->lock();
+
+        try {
+            $this->assertSame('0', $header->read());
+            $header->write('5');
+            $this->assertSame('5', $header->read());
+        } finally {
+            $header->unlock();
+        }
+
+        $this->assertSame('5', file_get_contents($header->realPath));
+        $this->assertSame('5', (new Header('temp123'))->read());
+    }
+
+    public function testLockThrowsReadHeaderFailWhenFileMissing(): void
+    {
+        $this->makeHeaderDir();
+
+        $e = null;
+        try {
+            (new Header('missing'))->lock();
+        } catch ( \Exception $caught ) {
+            $e = $caught;
+        }
+
+        $this->assertNotNull($e);
+        $this->assertSame('read_header_fail', $e->getMessage());
+    }
+
     public function testRealPathFollowsConfiguredRootDir(): void
     {
         ConfigMapper::set('root_dir', 'custom/root');

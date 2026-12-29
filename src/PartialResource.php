@@ -112,9 +112,16 @@ class PartialResource
 
     public function filterByExtension($resourceExt)
     {
-        if ( empty($resourceExt) || (empty($this->allowedExtensions) === false && in_array($resourceExt, $this->allowedExtensions, true) === false) || in_array($resourceExt, $this->forbiddenExtensions, true) === true ) {
+        if ( ! $this->isExtensionAllowed($resourceExt) ) {
             throw new \Exception(Runtime::trans('invalid_resource_type'));
         }
+    }
+
+    private function isExtensionAllowed($resourceExt)
+    {
+        return ! empty($resourceExt)
+            && (empty($this->allowedExtensions) || in_array($resourceExt, $this->allowedExtensions, true))
+            && ! in_array($resourceExt, $this->forbiddenExtensions, true);
     }
 
     public function checkSize()
@@ -127,13 +134,20 @@ class PartialResource
 
     public function checkMimeType()
     {
-        $extension = MimeType::search(mime_content_type($this->realPath));
+        // 一个 MIME 可能对应多个扩展名（image/jpeg → jpg/jpeg），只要其中任意一个被白名单放行即可
+        $extensions = MimeType::searchAll(mime_content_type($this->realPath));
 
-        if($extension === null){
+        if ( $extensions === [] ) {
             throw new \Exception(Runtime::trans('missing_mimetype'));
         }
 
-        $this->filterByExtension($extension);
+        foreach ( $extensions as $extension ) {
+            if ( $this->isExtensionAllowed($extension) ) {
+                return;
+            }
+        }
+
+        throw new \Exception(Runtime::trans('invalid_resource_type'));
     }
 
     public function exists()

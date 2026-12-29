@@ -822,6 +822,18 @@ class MimeType
     }
 
     /**
+     * 某个 MIME 对应的全部扩展名（search() 只返回第一个；同一 MIME 可能有多个扩展名，
+     * 例如 image/jpeg ↔ jpg/jpeg，白名单复核不能只看第一个）。
+     *
+     * @param  string  $mimeType
+     * @return string[]
+     */
+    public static function searchAll($mimeType)
+    {
+        return array_keys(array_merge(self::$mimes, (array)ConfigMapper::get('extra_mime_types')), $mimeType, true);
+    }
+
+    /**
      * Get the MIME type for a given extension.
      *
      * @param  string  $extension

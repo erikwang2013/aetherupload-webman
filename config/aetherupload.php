@@ -42,6 +42,9 @@ return [
     'extra_mime_types' => [],
 
     // 路由中间件（数组；各框架的挂载方式见对应适配器）
+    // 注意：默认全部为空 = 四条路由匿名开放。公网部署必须配置鉴权中间件（登录/签名校验等），
+    // 并在网关/nginx 层对上传路由限流：preprocess 每次调用都会新建临时文件与 header（无数量配额），
+    // 不设防时可被匿名请求耗尽磁盘/inode 或占满上传带宽。
     'middleware_preprocess' => [],
     'middleware_uploading'  => [],
     'middleware_display'    => [],

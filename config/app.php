@@ -157,10 +157,14 @@ return [
     |
     | 【一般设置】上传预处理、上传分块、文件展示、文件下载时的路由中间件。
     |
+    | 注意：默认全部为空 = 四条路由匿名开放。公网部署必须配置鉴权中间件（登录/签名校验等），
+    | 并在网关/nginx 层对上传路由限流：preprocess 每次调用都会新建临时文件与 header（无数量配额），
+    | 不设防时可被匿名请求耗尽磁盘/inode 或占满上传带宽。
+    |
     */
 
-    'middleware_preprocess' => [], # 上传预处理时的路由中间件
-    'middleware_uploading'  => [], # 上传文件分块时的路由中间件
+    'middleware_preprocess' => [], # 上传预处理时的路由中间件（公网部署务必配置鉴权）
+    'middleware_uploading'  => [], # 上传文件分块时的路由中间件（公网部署务必配置鉴权）
     'middleware_display'    => [], # 文件展示时的路由中间件
     'middleware_download'   => [], # 文件下载时的路由中间件
 

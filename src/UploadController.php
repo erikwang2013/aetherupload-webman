@@ -236,73 +236,108 @@ class UploadController
                 }
             }
 
-            // do a check to prevent security intrusions
+            // 最后一块已完成但响应丢失（或并发重试）：成品已在存储里，幂等返回它的路径
             if ( $partialResource->exists() === false ) {
-                throw new \Exception(Runtime::trans('invalid_operation'));
+                return $this->handleMissingPart($result, $partialResource, $group, $groupSubDir, $resourceExt, $resourceHash);
             }
 
-            // 分块本身无效（如网络抖动导致上传被截断）不应销毁已拼好的进度，直接报错让客户端重传该分块
-            if ( ! $chunk || $chunk->isValid() === false ) {
-                return Responser::reportError($result, Runtime::trans('upload_error'));
+            // 「读 chunkIndex → 校验 → 追加 → 写 chunkIndex → 收尾」必须整体串行：
+            // 否则同一块的重试并发到达时，两个请求都会读到同一个旧 chunkIndex 并各追加一次
+            try {
+                $partialResource->header->lock();
+            } catch ( \Exception $e ) {
+                // 等锁前 header 刚被并发请求收尾删掉：按「分块已不存在」路径再判一次
+                if ( $partialResource->exists() === false ) {
+                    return $this->handleMissingPart($result, $partialResource, $group, $groupSubDir, $resourceExt, $resourceHash);
+                }
+
+                throw $e;
             }
 
-            // validate the data in header file to avoid the errors when network issue occurs
-            $lastChunkIndex = (int)($partialResource->chunkIndex);
-            if ( (int)$chunkIndex <= $lastChunkIndex ) {
-                return Responser::returnResult($result);
-            }
-            if ( (int)$chunkIndex > $lastChunkIndex + 1 ) {
-                // a chunk is missing in between, report the error instead of silently returning success
-                return Responser::reportError($result, Runtime::trans('upload_error'));
-            }
+            try {
 
-            // security: enforce the size limit incrementally, not only at completion
-            $partialResource->filterBySize(filesize($partialResource->realPath) + filesize($chunk->getRealPath()));
-
-            $partialResource->append($chunk->getRealPath());
-
-            $partialResource->chunkIndex = $chunkIndex;
-
-            // determine if the resource file is completed
-            if ( (int)$chunkIndex === (int)$chunkTotalCount ) {
-
-                $partialResource->checkSize();
-
-                $partialResource->checkMimeType();
-
-                // trigger the event before an upload completes
-                if ( $eventBeforeUploadComplete === true ) {
-                    Runtime::events()->emit('aetherupload.before_upload_complete', $partialResource);
+                // 等锁期间可能已被并发请求收尾掉，进锁后再查一次
+                if ( $partialResource->exists() === false ) {
+                    return $this->handleMissingPart($result, $partialResource, $group, $groupSubDir, $resourceExt, $resourceHash);
                 }
 
-                $resourceRealHash = $partialResource->calculateHash();
-
-                if ( ConfigMapper::get('lax_mode') === false && $resourceHash !== $resourceRealHash ) {
-                    throw new \Exception(Runtime::trans('upload_error'));
+                // 分块本身无效（如网络抖动导致上传被截断）不应销毁已拼好的进度，直接报错让客户端重传该分块
+                if ( ! $chunk || $chunk->isValid() === false ) {
+                    return Responser::reportError($result, Runtime::trans('upload_error'));
                 }
 
-                $partialResource->rename($completeName = Util::getFileName($resourceRealHash, $resourceExt));
+                // validate the data in header file to avoid the errors when network issue occurs
+                $lastChunkIndex = (int)($partialResource->chunkIndex);
+                $isFinalChunk = (int)$chunkIndex === (int)$chunkTotalCount;
+                // 收尾失败后保留的完整 .part：重发最后一块时不重复追加，只重跑收尾
+                $isFinalizeRetry = $isFinalChunk && (int)$chunkIndex === $lastChunkIndex;
 
-                $savedPath = SavedPathResolver::encode($group, $groupSubDir, $completeName);
-
-                // 秒传记录只在客户端提供了 hash 时才有意义，空 hash 写入会污染后续上传
-                if ( ConfigMapper::get('instant_completion') === true && ! empty($resourceHash) ) {
-                    RedisSavedPath::set(RedisSavedPath::getKey($group, $resourceHash), $savedPath);
+                if ( (int)$chunkIndex <= $lastChunkIndex && ! $isFinalizeRetry ) {
+                    return Responser::returnResult($result);
+                }
+                if ( (int)$chunkIndex > $lastChunkIndex + 1 ) {
+                    // a chunk is missing in between, report the error instead of silently returning success
+                    return Responser::reportError($result, Runtime::trans('upload_error'));
                 }
 
-                unset($partialResource->chunkIndex);
+                if ( ! $isFinalizeRetry ) {
+                    // security: enforce the size limit incrementally, not only at completion
+                    $partialResource->filterBySize(filesize($partialResource->realPath) + filesize($chunk->getRealPath()));
 
-                // trigger the event when an upload completes
-                if ( $eventUploadComplete === true ) {
-                    Runtime::events()->emit('aetherupload.upload_complete', new Resource($group, $partialResource->groupDir, $groupSubDir, $completeName));
+                    $partialResource->append($chunk->getRealPath());
+
+                    $partialResource->chunkIndex = $chunkIndex;
                 }
 
-                $result['savedPath'] = $savedPath;
+                // determine if the resource file is completed
+                if ( $isFinalChunk ) {
+
+                    $partialResource->checkSize();
+
+                    $partialResource->checkMimeType();
+
+                    // trigger the event before an upload completes
+                    if ( $eventBeforeUploadComplete === true ) {
+                        Runtime::events()->emit('aetherupload.before_upload_complete', $partialResource);
+                    }
+
+                    $resourceRealHash = $partialResource->calculateHash();
+
+                    if ( ConfigMapper::get('lax_mode') === false && $resourceHash !== $resourceRealHash ) {
+                        throw new \Exception(Runtime::trans('upload_error'));
+                    }
+
+                    $partialResource->rename($completeName = Util::getFileName($resourceRealHash, $resourceExt));
+
+                    $savedPath = SavedPathResolver::encode($group, $groupSubDir, $completeName);
+
+                    // 秒传记录只在客户端提供了 hash 时才有意义，空 hash 写入会污染后续上传
+                    if ( ConfigMapper::get('instant_completion') === true && ! empty($resourceHash) ) {
+                        try {
+                            RedisSavedPath::set(RedisSavedPath::getKey($group, $resourceHash), $savedPath);
+                        } catch ( \Exception $e ) {
+                            // 秒传索引只是加速层：写失败（如 Redis 不可用）不得让已落盘的上传失败
+                            error_log('AetherUpload: 写秒传索引失败（不影响上传结果）：' . $e->getMessage());
+                        }
+                    }
+
+                    unset($partialResource->chunkIndex);
+
+                    // trigger the event when an upload completes
+                    if ( $eventUploadComplete === true ) {
+                        Runtime::events()->emit('aetherupload.upload_complete', new Resource($group, $partialResource->groupDir, $groupSubDir, $completeName));
+                    }
+
+                    $result['savedPath'] = $savedPath;
+                }
+
+            } finally {
+                $partialResource->header->unlock();
             }
 
         } catch ( \Exception $e ) {
 
-            if ( $partialResource !== null ) {
+            if ( $partialResource !== null && ! $this->isFinalizeFailure($e) ) {
                 $partialResource->cleanup();
             }
 
@@ -311,6 +346,62 @@ class UploadController
 
         return Responser::returnResult($result);
 
+    }
+
+    /**
+     * 分块文件已不存在时：若成品已在（最后一块已完成、响应丢失），幂等返回它的路径；
+     * 否则抛 invalid_operation（与历史行为一致）。
+     *
+     * @return object 响应对象
+     */
+    private function handleMissingPart(array $result, PartialResource $partialResource, $group, $groupSubDir, $resourceExt, $resourceHash)
+    {
+        $completedSavedPath = $this->completedSavedPath($partialResource, $group, $groupSubDir, $resourceExt, $resourceHash);
+
+        if ( $completedSavedPath !== null ) {
+            $result['savedPath'] = $completedSavedPath;
+
+            return Responser::returnResult($result);
+        }
+
+        throw new \Exception(Runtime::trans('invalid_operation'));
+    }
+
+    /**
+     * 最后一块已经处理完（成品已落盘）但客户端重发时，返回成品的 savedPath；否则 null。
+     * 只在非宽松模式且提供了合法 hash 时成立：成品名就是 md5(内容).ext。
+     *
+     * @return string|null
+     */
+    private function completedSavedPath(PartialResource $partialResource, $group, $groupSubDir, $resourceExt, $resourceHash)
+    {
+        // 成品名是 md5(内容)（32 位小写十六进制）；其它形态的 hash 不可能对应已完成的成品
+        if ( ConfigMapper::get('lax_mode') !== false || ! is_string($resourceHash) || preg_match('/^[0-9a-f]{32}$/', $resourceHash) !== 1 ) {
+            return null;
+        }
+
+        $completeName = Util::getFileName($resourceHash, $resourceExt);
+        $resource = new Resource($group, $partialResource->groupDir, $groupSubDir, $completeName);
+
+        if ( $resource->exists() === false ) {
+            return null;
+        }
+
+        return SavedPathResolver::encode($group, $groupSubDir, $completeName);
+    }
+
+    /**
+     * 收尾阶段的存储/IO 失败：保留 .part 与 header 以便重试最后一块；校验类失败才整份丢弃。
+     */
+    private function isFinalizeFailure(\Exception $e): bool
+    {
+        foreach ( ['rename_resource_fail', 'delete_resource_fail', 'delete_header_fail'] as $key ) {
+            if ( $e->getMessage() === $key || $e->getMessage() === Runtime::trans($key) ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
 
